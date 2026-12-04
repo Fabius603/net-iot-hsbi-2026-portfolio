@@ -20,8 +20,9 @@ Eine IoT-Anwendung mit Nutzenden und beteiligten Geräten beschreiben.
 
 **Nachweise:** [Raumklima-Anzeige](#task-1).
 
-Beim Entwurf der Raumklima-Anzeige habe ich festgelegt, wer die Werte nutzt und
-welchen Weg sie vom Sensor über den Broker bis zum Display nehmen.
+Als ich die Raumklima-Anzeige entworfen habe, wurde mir klar, dass ich zuerst
+festlegen muss, wer die Messwerte braucht. Danach konnte ich den Weg vom Sensor
+über den Broker bis zum Display festlegen.
 
 <a id="lg2"></a>
 ### LG2 – Adressierung
@@ -32,8 +33,9 @@ am Laptop ermitteln.
 **Nachweise:** [IP-Adresse und Subnetzmaske](#task-2),
 [Netzwerkversuch am Laptop](network-discovery.md).
 
-An der IP-Adresse meines Laptops und der `/28`-Maske habe ich nachvollzogen, wie
-sich Netz, nutzbare Adressen und Standardgateway einordnen lassen.
+Beim Nachrechnen meiner Laptop-Adresse mit der `/28`-Maske habe ich verstanden,
+wie ich den Bereich der lokalen Adressen bestimme. Für Ziele außerhalb dieses
+Bereichs nutzt der Laptop das Standardgateway.
 
 <a id="lg3"></a>
 ### LG3 – Schichten
@@ -43,9 +45,10 @@ OSI und TCP/IP vergleichen und den Paketweg mit einer Traceroute untersuchen.
 **Nachweise:** [OSI und TCP/IP](#task-3),
 [Traceroute im Netzwerkversuch](network-discovery.md).
 
-Im Beispiel mit 8 Byte Messdaten habe ich nachgerechnet, dass allein IPv4 und TCP
-40 Byte Header hinzufügen. Der Aufwand entsteht durch die Protokolle und ihre
-Header.
+Als ich für 8 Byte Messdaten allein 40 Byte für IPv4- und TCP-Header
+ausgerechnet habe, wurde mir klar, wie viel bei kleinen Nachrichten auf die
+Protokolle entfällt. Bei der Traceroute sah ich außerdem, dass das Ziel
+antworten kann, auch wenn manche Zwischenstationen nur als `* * *` erscheinen.
 
 <a id="lg4"></a>
 ### LG4 – MQTT
@@ -56,9 +59,10 @@ empfangen.
 **Nachweise:** [Zehn Sensoren und drei Displays](#task-4),
 [MQTT-Nachricht senden und empfangen](mqtt.md).
 
-Im Test kam meine eigene Nachricht über den Broker zurück. Am Display-Beispiel
-habe ich daraus abgeleitet, warum ein neuer Empfänger dieselben Topics abonnieren
-kann, ohne dass ich die Sensorprogramme ändern muss.
+Als meine selbst gesendete Nachricht im abonnierten Topic wieder ankam, habe
+ich verstanden, wie der Broker Sender und Empfänger verbindet. Darum kann ein
+zusätzliches Display dasselbe Topic abonnieren, ohne dass ich die
+Sensorprogramme ändern muss.
 
 <a id="lg5"></a>
 ### LG5 – Netzgrenzen
@@ -68,8 +72,10 @@ ein Overlay daran ändert.
 
 **Nachweise:** [Zugriff auf ein fremdes Heimnetz](#task-5).
 
-Am Beispiel zweier Heimnetze habe ich erklärt, warum eine private IP-Adresse von
-außen meist unerreichbar ist und wie Overlay-Adressen den Zugriff ermöglichen.
+Beim Durchspielen der beiden Heimnetze habe ich verstanden, warum die private
+Adresse eines Geräts von außen meist nicht erreichbar ist. Über ein gemeinsames
+Overlay lässt sich das Gerät stattdessen unter seiner Overlay-Adresse
+ansprechen.
 
 ## Notizen zu den Videos
 
@@ -205,6 +211,8 @@ zu öffentlichen IP-Adressen lag, konnte ich dadurch nicht erkennen.
 Meine Erfahrungen stehen in der [Reflexion zur Pre-Study](../Reflections/ref00.md).
 
 ## Hilfsmittel und KI-Nutzung
+
+Codex half, die Lernmomente anhand der Versuche und bisherigen Notizen zu formulieren.
 
 Beim Formulieren der Texte habe ich KI-Unterstützung genutzt. Grundlage waren
 meine Videonotizen, Erinnerungen und die Ausgaben aus dem Netzwerk- und MQTT-Test.

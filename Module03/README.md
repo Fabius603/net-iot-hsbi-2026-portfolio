@@ -25,9 +25,9 @@ optional depth; know the shape of the problem.)*
 [Latenz und Durchsatz](#task-5),
 [Zugriff aus dem Heimnetz](#remote-proof).
 
-Beim Test von zu Hause blieb die Overlay-Adresse des Routers nach dem Wechsel von
-eduroam ins Heim-WLAN gleich. Über diese Verbindung konnte ich Node-RED erreichen,
-ohne am Heimrouter einen Port zu öffnen.
+Beim Test zu Hause am 21.11. wurde mir der Nutzen des Overlays klar. Nach dem
+Wechsel von eduroam ins Heim-WLAN blieb die Overlay-Adresse des Routers gleich,
+und Node-RED war erreichbar, ohne am Heimrouter einen Port zu öffnen.
 
 <a id="lg2"></a>
 ### LG2 – Nebula
@@ -37,9 +37,10 @@ certificate, the key, and the config each do.
 
 **Nachweise:** [Router ins Overlay bringen und Bundle erklären](#task-1).
 
-Beim Einrichten von `nebula1` habe ich nachvollzogen, dass die CA das
-Router-Zertifikat signiert und der passende private Schlüssel auf dem Router
-geschützt liegen muss.
+Beim Einrichten von `nebula1` mit dem Bundle habe ich verstanden, welche
+Aufgaben die Dateien haben. Die CA signiert das Router-Zertifikat, der private
+Schlüssel gehört zu diesem Zertifikat und die Konfiguration legt unter anderem
+den Interface-Namen fest.
 
 <a id="lg3"></a>
 ### LG3 – Architektur
@@ -49,9 +50,10 @@ and the roles in the mesh (nodes, certificate, peer, lighthouse).
 
 **Nachweise:** [Netze zeichnen und Schichten benennen](#task-4).
 
-Beim Zeichnen der beiden Netzebenen habe ich die öffentlichen Adressen von den
-Overlay-Adressen getrennt. Das Router-Log zeigte mir, wann Pakete über das Relay
-liefen und wann sich die Peers direkt erreichten.
+Als ich im Router-Log den Wechsel vom Relay zur direkten Verbindung gesehen
+habe, wurde mir klar, welche Wege ich im Netzplan unterscheiden muss. Das
+Lighthouse vermittelt die Adressen, das Relay transportierte zunächst den
+Verkehr, danach erreichten sich die Peers direkt.
 
 <a id="lg4"></a>
 ### LG4 – MQTT
@@ -62,9 +64,9 @@ on the Optiplex cluster through the overlay, and move one MQTT message each way.
 **Nachweise:** [MQTT-Rundlauf im Node-RED-Debug](#task-2),
 [Node-RED aus dem Heimnetz erreichen](#remote-proof).
 
-Im Node-RED-Debug habe ich am zurückgekommenen `on` den Rundlauf über den Broker
-auf unserem Router nachvollzogen. Der Empfang in einem separaten MQTT-Client
-bleibt offen.
+Als das gesendete `on` wieder im Node-RED-Debug auftauchte, konnte ich den Weg
+über das Overlay zum Broker auf unserem Router und zurück nachvollziehen. Der
+Empfang in einem separaten MQTT-Client blieb offen.
 
 ## Overlay plan
 
@@ -504,6 +506,8 @@ Regel.
 Meine Erfahrungen stehen in der [Reflexion zu Modul 3](../Reflections/ref03.md).
 
 ## Hilfsmittel und KI-Nutzung
+
+Codex half, die Lernmomente anhand der Versuche und bisherigen Notizen zu formulieren.
 
 Claude hat uns per SSH beim Router unterstützt: das Nebula-Paket
 installiert, die Konfiguration ausgelesen (Overlay-Adresse, Firewall-Zonen,

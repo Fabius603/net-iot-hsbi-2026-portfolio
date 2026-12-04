@@ -7,6 +7,7 @@
 
 > Copy the module's learning goals from the course workbook. Keep the `LG1`, `LG2`, … IDs and a one-word keyword.
 > In each task below, write `Proves: LG2` (or link to `[LG2](#lg2)`); under each goal, link to the task that proves it.
+> After the evidence links for each goal, name the specific moment during the work when you understood it and explain what made it clear. Use a documented observation, calculation, or design decision.
 
 <a id="lg1"></a>
 ### LG1 — `<keyword>`
@@ -14,6 +15,8 @@
 <copy the goal here>
 
 **Evidence:** [Task 1](#task-1)
+
+<When it became clear during the work and what showed it.>
 
 <a id="lg2"></a>
 ### LG2 — `<keyword>`

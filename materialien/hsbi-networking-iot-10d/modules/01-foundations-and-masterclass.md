@@ -157,7 +157,7 @@ Work through the concepts above with your Task Pod and write it up under `## Stu
 
 ### ★ Task 2: Explain & share with another pod
 
-Pair with a **neighbouring pod**:
+Pair with a **neighboring pod**:
 
 1. **Explain to each other** — each pod walks the other through its packet breakdown and its continuum sketch; ask questions and fill each other's gaps.
 2. Agree on the **3–5 most noteworthy points** and the **learning you jointly stand behind** (e.g. *“the header tax is real, but the local-first loop is what makes the system survive”*).
@@ -211,7 +211,7 @@ Work through **Phase 2** (listen to `<id>/home`, toggle the onboard LED via `<id
 
 ### ★ Task 5: The domino chain — the room becomes a network
 
-Build **Phase 3**: your button press toggles your **neighbour's** LED (`<neighbour-id>/led/set` — the pod sitting next to you; the last pod wraps around to the first). Then pull the chain once with the whole room.
+Build **Phase 3**: your button press toggles your **neighbor's** LED (`<neighbor-id>/led/set` — the pod sitting next to you; the last pod wraps around to the first). Then pull the chain once with the whole room.
 
 If the class host is ready, the instructor may bring **one link of the chain up live on the beamer** first, so you can see what “working” looks like before you build it; otherwise build it from the workbook. Then the shape is yours: a single chain, a ring, or two chains racing each other. A different shape is a different lesson — document what you chose and what it changed.
 
@@ -327,9 +327,12 @@ Why bother: network faults hide in the odd bits — a stale ARP entry, a route t
 
 ## 📚 If you want to go deeper
 
+Verified 2026-12-01. **Optional for this run** - added after the session; nothing here is required or assessed. Next run it becomes part of the normal path.
+
 - [RFC 1958](https://www.rfc-editor.org/rfc/rfc1958) — the architectural principles of the Internet.
 - [RFC 3439 §3](https://www.rfc-editor.org/rfc/rfc3439#section-3) — “Layering Considered Harmful.”
 - [Practical Networking: How Data Moves Through the Internet](https://www.practicalnetworking.net/index/networking-fundamentals-how-data-moves-through-the-internet/) — the packet journey from the pre-study.
+- [Julia Evans' networking zines](https://wizardzines.com/) — short, visual, and honest about what is hard; the DNS and TCP zines pair with Modules 2 and 4.
 - [Wireshark User's Guide](https://www.wireshark.org/docs/wsug_html_chunked/) — how to read the capture you took.
 - [HiveMQ: MQTT essentials](https://www.hivemq.com/mqtt-essentials/) — the messaging layer you will use all course.
 - [Node-RED documentation](https://nodered.org/docs/) — the flow editor, for when the workshop's click-path is not enough.

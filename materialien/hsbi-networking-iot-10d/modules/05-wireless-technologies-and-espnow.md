@@ -2,282 +2,482 @@
 
 [← Back to Module 4](./04-mqtt-and-integration.md) | [Quick module index](./00-index.md) | [Next: Module 6 →](./06-industrial-protocols-and-bridging.md)
 
-**Course placement:** Fri 2026-12-04 — the wireless challenge. You choose a radio by measurement, then build an ESP-NOW-to-MQTT bridge.
+**Course placement:** Fri 2026-12-04 - the wireless day. The toolchain goes on first (one laptop per pod), then the LoRa lecture and one computed link budget, then three prepared sketches that turn the theory into a working ESP-NOW bridge. Everything to *study* is in the [appendix](#-appendix-b---the-study).
+
+## ⚙️ Start here - one laptop per pod
+
+Before the lecture, and while it runs: one laptop per pod installs the toolchain. The download is the long pole of the day, so start it now.
+
+Install the CLI once per laptop - skip it if `pio --version` already works:
+
+```sh
+uv tool install --with pip platformio
+uv tool update-shell          # then restart the shell
+pio --version                 # an existing pio on PATH is also fine
+cd module5-lab/screen-mqtt
+pio run                       # compile only - pulls the ESP32-S3 toolchain
+```
+
+No `uv`? [Install it first](./Z-resources-bank.md#python-environment-with-uv-optional). No serial port? The [PlatformIO section](./Z-resources-bank.md#platformio-cli-and-the-sticks3) has udev, `dialout` and the download-mode trick; the [lab's flash card](./module5-lab/README.md) has the troubleshooting table.
+
+## 🧑‍🏫 Ask the prof
+
+This class is an experiment, and it says so. The curriculum is being modernized while AI changes education faster than any syllabus can follow, and companies increasingly expect graduates to "do AI first" - or only. We deliberately go the other way: first understand the system and the packet, then use AI as a tool whose answers you verify. That is why some days are rougher than a polished course, and why a thing that breaks and can be explained is worth more here than a script that runs.
+
+Bring your questions, especially the constructive ones. Some will be answered at the blackboard in the spirit of Feynman's open lectures - drawing, admitting what I do not know, and looking it up in front of you. The point is not that the instructor has memorized the stack; it is that a human is in the room with you, and that building a learning environment is a fickle thing that takes a lot of experimentation. Write what stays open in `## Study log`; unanswered questions are the real syllabus.
+
+And remember what the goals are: you have to prove the **learning goals**, not finish the tasks. If a task feels convoluted, negotiate a different one; unfinished exploration with your logs and doubts counts as evidence. The full rule is in [How tasks and evidence work](./00-index.md#how-tasks-and-evidence-work).
 
 ## 🎯 Learning Goals
 
-This module gives you the opportunity to explore wireless IoT communication and achieve competency in radio and ISM-band trade-offs, Wi-Fi vs. BLE vs. LoRaWAN, and connectionless ESP-NOW with a gateway bridge.
+1. Place the bands and their costs: 2.4 GHz vs sub-GHz, range, duty cycle, interference.
+2. Choose a radio per greenhouse job and defend each choice in one sentence.
+3. Send ESP-NOW frames and name what the stack skipped.
+4. Bridge ESP-NOW into MQTT and measure the difference against Wi-Fi/MQTT.
 
-By the end of this module, you can:
-1. Explain the physics and trade-offs of the wireless spectrum: 2.4 GHz vs. Sub-GHz ISM bands, path loss, and channel interference.
-2. Compare Wi-Fi, Bluetooth Low Energy (BLE), LoRaWAN, and ESP-NOW across bandwidth, latency, range, and power consumption.
-3. Use ESP-NOW: connectionless IEEE 802.11 action frames for ultra-low latency, sub-millisecond edge communication.
-4. Architect and deploy an ESP-NOW to MQTT Gateway Bridge using M5Stack hardware.
+## 📖 The Challenge - The Greenhouse With Too Many Radios
 
-**⬇︎ ===== DRAFT BOUNDARY — content below is a provisional draft ===== ⬇︎**
+**Klimapark GmbH** runs polytunnels. Agronomist **Dr. Elif Kaya** wants soil moisture and temperature in three tunnels, a gate controller at the far end, and a battery button for the night crew. The first proposal uses Wi-Fi for everything: the far nodes drop out, the button eats a coin cell in a week, the gate reacts in seconds.
 
-## 🎬 Opening the Challenge
+Operations manager **Tobias Kern** asks the question the module is built on: *"Which radio fits each job - and what does it cost in range, latency, power and payload?"*
 
-**The day starts in the greenhouse, not a slide.** Module 4 gave you a broker; today you choose the radio that feeds it. The opening runs in five quick beats:
+**Done when you can show:** one short answer per job, in your own words · one board turning a color from `mosquitto_pub` and a button press in the broker · a raw ESP-NOW exchange with both MACs · an ESP-NOW → MQTT bridge that publishes to your broker · two measured numbers with the method behind them. ◇ A LoRa range walk, or a temperature on the Grove port.
 
-1. **Pre-study check-in.** In your pod, show one artefact from Module 4 — the topic tree, the Node-RED flow, or the LWT screenshot — and name one question you still have. Park the questions on the board.
-2. **Confirm the pod and the roles.** Rotate: one drives the sender, one the receiver/bridge, one keeps the measurements and notes. Swap after each round.
-3. **Collect the hardware.** 2× M5Stack nodes (e.g. 1 M5StickC and 1 M5Atom) + 1× OpenWrt router + a laptop. Check that the bridge node and the router will use the **same Wi-Fi channel**.
-4. **Draw the two paths.** One sketch for ESP-NOW (Layer 2, no association, no IP) and one for Wi-Fi/MQTT (association, DHCP, TCP, broker, dashboard). Mark where the bridge sits.
-5. **Skim the studio, do not start.** Read the challenge and the round table, then skim the theory boxes and the evidence list. Find **where the frame becomes an MQTT message** and **where the latency is measured**. Then start Round 1.
+**Constraints.** 2 StickS3 boards + 1 router per pod, and one laptop per pod for the toolchain. ESP-NOW and Wi-Fi share the radio: same channel, or the bridge hears nothing. Payload ≤ 250 bytes. No association, no DHCP, no TCP on the ESP-NOW path. Coordinate channels with the other pods. The boards have no user LED - the screen is the output.
 
-Before you touch the radios, answer these three in one sentence each — they are the questions the day will answer:
+## 🧭 How it runs
 
-- Which job in the greenhouse needs range, which needs latency, and which needs a coin cell for a year?
-- What does a Wi-Fi client do before it can send one byte of sensor data?
-- What does a bridge node have to do to speak both worlds?
+Theory first, then hardware: **watch and compute, answer** (Task 1), then **flash, pair, bridge, measure** (Tasks 2-4). Task 1 needs no board. Tasks 2-4 use the prepared sketches in [the lab](./module5-lab/), and you change three values in `secrets.h`, not the program.
 
-### Your portfolio entry for today — sections, not files
+## The Build - **Challenging**
 
-Everything from today goes into **`Module05/README.md`** as sections. Split something into its own file only when a section outgrows the page.
+### ★ Task 1 - Answer the challenge
 
-- `## Radio decision` — the trade-off matrix and one justified choice per greenhouse job.
-- `## Study log` — the running log: the theory you actually needed, the commands that surprised you, and the LLM answers you checked. Not an essay, and not a separate study phase.
-- `## Discussion log` — one line per discussion: who listened, what they asked, what you changed. This is personal.
-- `## ESP-NOW experiments` — the MACs, the serial send/receive output, and the latency comparison.
-- `## Bridge` — the ESP-NOW → MQTT architecture and the published messages.
-- `## Story seeds` — optional: the odd bits worth turning into a story later.
+**Proves:** Goals 1–2 · **Produces:** two things in `## Study log`: one computed link budget, then the four job answers.
 
-*One pod member keeps the shared `## Study log`; the others link to it from their own `Module05/README.md` and add one sentence on what they took from it. The `## Discussion log` is yours alone.*
+1. Watch together [#112 LoRa / LoRaWAN De-Mystified](https://www.youtube.com/watch?v=hMOwbNUpDQA) at 1.5x with German subtitles, and take keywords for two questions: 
+    - *What does LoRa buy with its link budget, and what does it pay for it?*
+    - *What is a link budget - what does it do for LoRa, how do you compute it, and why is LoRa special compared with other radio technologies?*
+2. One minute, no video: answer both from your keywords in `## Study log`.
+3. Watch together [#172 ESP32/ESP8266 point-to-point (ESP-NOW), compared with LoRa](https://www.youtube.com/watch?v=6NsBN42B80Q) at 1.5x, with two more questions: 
+    - *Which problem does ESP-NOW simply not have, and which one does it hand you instead?*
+    - *The budget is about 155 dB - what does the signal spend it on between the transmitter and the receiver? Name the losses and the gains.*
+4. One minute, no video: answer both new questions from your keywords in `## Study log`.
 
-### The radio contract
+**Compute one link budget.** #112 gave you the terms and #172 the comparison: LoRa is the exciting answer, ESP-NOW is the easy one, and the greenhouse needs both. Now use the terms on one job:
 
-The radios are shared infrastructure, and the 2.4 GHz band is crowded. Agree before you start:
+```text
+P_tx      : 14 dBm     the usual ceiling in EU868; check your board and sub-band
+G_tx      : 2 dBi      a quarter-wave antenna
+G_rx      : 2 dBi
+L_cable   : 1 dB       pigtail and connectors, both ends together
+S         : -137 dBm   receiver sensitivity, SF12 at 125 kHz
+margin    : P_tx + G_tx + G_rx - L_cable - S
+```
 
-- **One channel for the bridge.** The ESP-NOW peer and the Wi-Fi connection must use the same channel; a bridge on a different channel hears nothing.
-- **No personal data on the air.** ESP-NOW can be unencrypted; send sensor values, not names, credentials, or captures of other people's traffic.
-- **One sender per experiment.** Two pods on the same channel with the same payload shape will confuse the measurements; coordinate before you transmit.
+If you feel a formula is missing here, your feeling is right - it is not far. [Venture below](#-appendix-b---the-study).
 
-## 📖 The Challenge — The Greenhouse With Too Many Radios
+Free space at 868 MHz costs about 91 dB for the first kilometer and 6 dB more for every doubling. Subtract the first kilometer from your margin and count the doublings you can still afford.
 
-**Klimapark GmbH** is expanding its greenhouse network. Agronomist **Dr. Elif Kaya** wants soil-moisture and temperature nodes in three polytunnels, a gate controller at the far end, and a battery-powered button for the night crew. The first proposal uses Wi-Fi for everything; the nodes at the far end drop out, the button drains a coin cell in a week, and the gate controller takes seconds to react.
+Write one sentence: if that comes out in the hundreds of kilometers, you have found the model's blind spot, not the range. Which term does free space leave out, and why is the honest answer 2–15 km instead of hundreds?
 
-Operations manager **Tobias Kern** asks the question that drives this module: *"Which radio actually fits each job — and what does it cost in range, latency, power, and payload?"*
+**Source (verified 2026-12-02):** the two videos; the path-loss formula is standard RF arithmetic (worked through in [Appendix B](#-appendix-b---the-study)), and [Appendix D](#-appendix-d---further-watching) has the long version.
 
-**Your challenge.** Choose the radio for each job by measurement, then build the bridge that brings a connectionless ESP-NOW micro-network into the MQTT system. You are done when you can show:
+**Write the four job answers.** Two lines that matter: the radio you pick, and the constraint that decided it.
 
-1. A trade-off matrix for **soil moisture**, **the far gate**, **the night button**, and **the indoor temperature node** — with one justified choice each.
-2. A raw ESP-NOW send/receive between two nodes, with the MAC addresses and the serial output.
-3. An ESP-NOW → MQTT bridge that publishes a received frame to the pod broker.
-4. A latency comparison: button → LED over ESP-NOW vs. the same action over Wi-Fi/MQTT.
-5. *(Optional stretch)* A pcap of one ESP-NOW frame, and an answer to where the reliability went.
+- soil moisture in a tunnel
+- the gate at the far end
+- the coin-cell button for the night crew
+- an indoor temperature node in the packing shed, next to the router
 
-**Constraints.** 2 M5Stack nodes + 1 router per pod. The bridge node and the router share a Wi-Fi channel. ESP-NOW payloads are small (250 bytes). No association, no DHCP, no TCP on the ESP-NOW path. The 2.4 GHz band is shared with the class; coordinate channels. No personal data on the air.
+Write it like this in `## Study log`, one block per job:
 
-**This story is unfinished on purpose.** The hooks below are starting points, not a script. Pick the ones that match what you actually saw, and add a line of your own — *"and the button worked until the microwave in the break room turned on"* is worth more than a perfect table. Collect those lines under `## Story seeds` and use them in a discussion or the harvest.
+```text
+job       : far gate
+radio     : ...
+because   : ...            <- the constraint, not the datasheet
+confident : yes / no, and what I could not check
+```
 
-## 🧭 How this studio works now
+Use the numbers from the two videos. If you need one more, look it up and say where you got it - the sources under [Resources](#-resources) are the ones we trust.
 
-**The study is folded into the practice.** There is no separate pod-study phase and no scheduled hand-off to another pod. Each round gives you a small thing to do, a short **Theory you need** box you read only when the task makes you want it, and a **discussion** at the end. Keep your notes in `Module05/README.md` under `## Study log` — a running log, not an essay.
+**Numbers you may argue with** (from the videos and the duty-cycle source): Wi-Fi 30–50 m at 100–300 mA · BLE 10–30 m at 10–20 mA · LoRaWAN at 868 MHz, 2–15 km, 51–222 B per message, seconds of airtime and 1 % duty cycle · ESP-NOW 50–100 m, 250 B per frame, under 2 ms, transmitting for microseconds.
 
-**First: skim, do not start.** Read the challenge and the round table, then skim the theory boxes and the evidence list. You are looking for two things: **where the frame becomes an MQTT message** and **where the latency is measured**. Then start Round 1.
+**Source (verified 2026-11-30):** [The Things Network - Duty Cycle](https://www.thethingsnetwork.org/docs/lorawan/duty-cycle) - the ETSI sub-band limits that make sub-GHz a rationed resource (sub-band M, 868.0–868.6 MHz, is 1 %).
 
-**Every round ends with a discussion — one person is enough.** Ask someone at the nearest pod if they have a moment; show them the round's artefact and ask the discussion question. If they want, let them show you theirs and ask you one question back. **This is a brag, not a quiz.** Write one line in `## Discussion log`: who listened, what they asked, what you changed. If nobody is free, ask someone else or come back later — do not wait.
+**Log it.** The four screening answers, the computed budget and the four job answers, in `## Study log`, in your own words.
 
-**Take a study break when a box is not enough.** Read the linked source, then explain it to one person. Explaining is the test, not reading. You do not need permission; take the break when the task makes you want it.
+**⬇︎ ===== DRAFT BOUNDARY - content below is a provisional draft ===== ⬇︎**
 
-The table is the discussion map: the **[Goal](#-learning-goals) · theory box** column names what each discussion checks. The question tests understanding, not task completion.
+> **Actually, highly experimental.** Even more than usual. The hands-on half is a first run: bugs and errors are expected and they are part of the fun. When something breaks, read the error, try the prompts under [Ask an LLM](#ask-an-llm---then-verify), and log it. (Some M5StickC Plus are available for fallback).
 
-| # | Round | You produce | [Goal](#-learning-goals) · theory box | Discussion question for one person |
-|---|---|---|---|---|
-| 1 | **Choose the radio** | A matrix and one justified choice per greenhouse job | G1 + G2 · Choose the radio | "Which radio for the gate, and which for the button? Why?" |
-| 2 | **Send a raw frame** | MACs and serial send/receive output | G3 · Send a raw frame | "What did ESP-NOW skip?" |
-| 3 | **Build the bridge** | An ESP-NOW frame published to MQTT | G4 · Build the bridge | "Where does the frame become an MQTT message?" |
-| 4 | **Measure the difference** | Button→LED latency over ESP-NOW vs Wi-Fi/MQTT | G4 · Measure the difference | "What did you measure, and what did it cost?" |
-| ◇ | **Capture the air** | A pcap with one ESP-NOW frame | G3 · Capture the air | "Where did reliability go?" |
+### ★ Task 2 - First contact: the screen obeys MQTT
 
-**The order is a suggestion.** The rounds are a path, not a timetable. If the bridge node refuses the Wi-Fi channel, fix the channel before you debug the code; if you finish early, take the sniffer stretch. **The instructor demos one ESP-NOW send and one bridge publish live on the beamer** — ask for the demo you need. Rotate roles after each round; everybody should send, receive, and publish at least once. The question you should always be able to answer is *"what did you choose, and what did it cost you?"*
+**Proves:** Goals 2 and 4, first half · **Produces:** a board that turns green from `mosquitto_pub`, and a button press in the broker.
 
-## The Studio: The Sub-Millisecond ESP-NOW Swarm — **Challenging**
+You can try this on your own, based on the example source linked below. However, the sketch is already written. It subscribes to `<NODE_NAME>/led/set` and fills the screen with the color named in the message; button A is published to `<NODE_NAME>/button` and you find it in `module5-lab/screen-mqtt/`. Again, feel free to design it yourself, prompt it yourself, or make your own directory somewhere and copy its content from screen-mqtt.
 
-*Hardware:* 2× M5Stack nodes (e.g. 1 M5StickC and 1 M5Atom) + 1× OpenWrt router.
+1. In `module5-lab/screen-mqtt/` (next to this module in the workbook - the [lab card](./module5-lab/README.md) has the full setup), copy `include/secrets.h.example` to `include/secrets.h` and replace the example values: `pod14` with your pod, `wifipassword` with the one on your router, `192.168.14.1` with its address, and `stick-a` with your node name. If you just copy the code, take a look at it and try to understand - explain it to each other in the pod.
+2. `pio run -t upload`, from that folder. If the upload cannot find the board, hold the side reset about 2 s until the green status LED blinks, then retry. Still running M5's factory demo? `pio run -t erase` first. The S3 stays in download mode after an upload (green LED blinking, no serial), and `esptool.py run` does not start it on this board (tested 2026-12-03). Power-cycle: **double-tap the power button** to switch off, then a short press (or replug the USB cable) to switch on. Then `pio device monitor` (115200, Ctrl+C quits): you should see `[boot]`, `[wifi] ok ...`, `[mqtt] ...` and an `[alive]` line every 5 s. `wifi FAILED` on the screen means the SSID or password is wrong, or the AP is 5 GHz.
+3. From the laptop: `mosquitto_pub -h 192.168.14.1 -t stick-a/led/set -m green`. The message arrives and the sketch fills the screen green. Try `blue`, `white`, `off`.
+4. Press button A and watch `mosquitto_sub -h 192.168.14.1 -v -t 'stick-a/#'`.
+5. Break it once: wrong topic, wrong broker IP, or wrong password - note what the board and the laptop each show.
 
-### ★ Round 1: Choose the radio
+**Source (verified 2026-12-02):** [M5StickS3 documentation](https://docs.m5stack.com/en/core/StickS3) - the board, the pin map and the `platformio.ini`; [arduino-mqtt](https://github.com/256dpi/arduino-mqtt) - the client inside the sketch.
 
-Fill the matrix for the four greenhouse jobs and write one sentence per choice. Ask an LLM for its comparison, then check it against the table and your own constraints.
+**Log it.** The command that turned the screen green, the button message, and the error you produced.
 
-| Technology | Frequency band | Typical range | Max payload | Latency | Power (active TX) |
-|---|---|---|---|---|---|
-| Standard Wi-Fi | 2.4 GHz / 5 GHz | ~30–50 m | 1500 bytes (MTU) | ~5–50 ms | 100–300 mA |
-| BLE (Bluetooth LE) | 2.4 GHz | ~10–30 m | ~20–250 bytes | ~10–100 ms | ~10–20 mA |
-| LoRa / LoRaWAN | 868 MHz (EU) | 2–15 km | ~51–222 bytes | 1–10 seconds | ~30–50 mA (burst) |
-| ESP-NOW | 2.4 GHz | ~50–100 m | 250 bytes | < 2 ms | 100 mA (for < 10 ms) |
+<a id="task-2-prompt"></a>
 
-**Theory you need.** IoT wireless technologies operate largely in unlicensed **ISM** bands. **2.4 GHz** is the global standard (Wi-Fi, BLE, Zigbee, ESP-NOW): high data rates, but high attenuation through walls and water, and crowded channels. **Sub-GHz** (868 MHz in Europe, 915 MHz in the US) is used by LoRa, Sigfox, and 802.11ah: longer wavelength, better building penetration, lower absorption, but strict duty-cycle limits (for example, a 1% airtime limit per hour in the EU). The table is a starting point, not a verdict: range depends on antennas, walls, and interference; power depends on duty cycle, not just the TX current. *Go deeper: the ISM-band article and the LoRaWAN/ESP-NOW docs.*
+<details>
+<summary>Task 2 prompt - if you like to use an agent to build the screen sketch from scratch</summary>
 
-**Do.** Choose a radio for each: soil moisture in a polytunnel, the far gate controller, the coin-cell night button, the indoor temperature node. Write one sentence per choice with the constraint that decided it.
+```text
+Set up a PlatformIO Arduino project in this empty folder for an M5StickS3 (ESP32-S3). Use platform = espressif32@6.12.0, board = esp32-s3-devkitc-1, framework = arduino, board_build.partitions = default_8MB.csv, board_build.arduino.memory_type = qio_opi, and the build flags -DESP32S3 -DBOARD_HAS_PSRAM -mfix-esp32-psram-cache-issue -DARDUINO_USB_CDC_ON_BOOT=1 -DARDUINO_USB_MODE=1. Add lib_deps = m5stack/M5Unified, m5stack/M5PM1, 256dpi/MQTT and monitor_speed = 115200. Read Wi-Fi SSID, password, broker host, port and node name from include/secrets.h; also create include/secrets.h.example and a .gitignore for .pio/ and secrets.h.
 
-> **Discussion — show one person.** Show your matrix and ask: *"Which radio for the gate, and which for the button? Why?"* Write one line in `## Discussion log`.
+In src/main.cpp, use M5Unified: connect to Wi-Fi, show the IP on screen, connect to the broker, subscribe to <node>/led/set, and fill the screen with the color in the payload (red, green, blue, yellow, white; "off" is black). Publish <node>/button = "pressed" when button A is pressed, and show the connection state and the last command on screen. Reconnect if Wi-Fi or MQTT drops.
 
-> **Story hook.** *Tobias's question.* The first proposal used Wi-Fi for everything; the far nodes dropped out, the button drained a coin cell, and the gate took seconds. The radio is a requirements decision, not a religion.
+Verify with pio run. Then tell me how to upload (pio run -t upload), how to enter download mode on the M5StickS3 if no port appears, and how to erase old firmware.
+```
 
-*Portfolio evidence:* the filled matrix and the four one-sentence choices.
+</details>
 
-### ★ Round 2: Send a raw action frame
+<a id="recovery-prompt"></a>
 
-1. **Find the MAC address of each node.** Upload a quick identifier sketch or read the MAC from the serial console at boot:
-   ```cpp
-   #include <WiFi.h>
-   void setup() {
-     Serial.begin(115200);
-     WiFi.mode(WIFI_STA);
-     Serial.print("Node MAC: ");
-     Serial.println(WiFi.macAddress());
-   }
-   void loop() {}
-   ```
-   *Record your partner's node MAC address.*
+<details>
+<summary>If the prepared sketch fails - recovery prompt</summary>
 
-2. **Send your first ESP-NOW message.** Configure Node A (the sender) to initialize ESP-NOW and register Node B's MAC as a peer:
-   ```cpp
-   #include <WiFi.h>
-   #include <esp_now.h>
+```text
+This is my PlatformIO project for an M5StickS3: platformio.ini, src/main.cpp and include/secrets.h.example are below, and this is the exact error: [paste]. Find the cause and give me the corrected files in full, plus a list of what you changed. Do not simplify the behavior; keep Wi-Fi, MQTT, ESP-NOW and the pins as they are. If the error is about the port or the upload, give me the download-mode steps for the M5StickS3 and the pio run -t erase command.
 
-   uint8_t peerMAC[] = {0x24, 0x6F, 0x28, 0xXX, 0xXX, 0xXX}; // Partner's MAC
+[platformio.ini]
+[src/main.cpp]
+[include/secrets.h.example]
+```
 
-   typedef struct struct_message {
-     char device[16];
-     float temp;
-     int count;
-   } struct_message;
+</details>
 
-   struct_message myData;
+### ★ Task 3 - Two boards, one frame
 
-   void setup() {
-     Serial.begin(115200);
-     WiFi.mode(WIFI_STA);
-     if (esp_now_init() != ESP_OK) {
-       Serial.println("Error initializing ESP-NOW");
-       return;
-     }
+**Proves:** Goal 3 · **Produces:** both MACs, a counter arriving on the second screen, and three errors you produced on purpose.
 
-     esp_now_peer_info_t peerInfo = {};
-     memcpy(peerInfo.peer_addr, peerMAC, 6);
-     peerInfo.channel = 0;  // Use current channel
-     peerInfo.encrypt = false;
-     esp_now_add_peer(&peerInfo);
-   }
+Both boards join the pod Wi-Fi on purpose: ESP-NOW and Wi-Fi share one radio, so the same AP is what puts them on the same channel.
 
-   void loop() {
-     strcpy(myData.device, "M5-Sender");
-     myData.temp = 22.4;
-     myData.count++;
-     esp_now_send(peerMAC, (uint8_t *) &myData, sizeof(myData));
-     Serial.printf("Sent packet #%d\n", myData.count);
-     delay(1000);
-   }
-   ```
+1. Flash `espnow-receiver` first. Its MAC and channel are on the screen and in the serial monitor.
+2. Put that MAC into `PEER_MAC` in `espnow-sender/include/secrets.h`, flash the sender, and check that both print the same channel.
+3. Press A: the receiver turns green and the counter runs.
+4. Break it three ways and note the exact error: a wrong `PEER_MAC`, the two boards on different channels, and a payload larger than 250 bytes.
 
-3. **Receive on Node B.** Set up a callback on Node B using `esp_now_register_recv_cb()`. Watch the incoming packets appear instantly on the serial monitor with zero Wi-Fi network or router involved.
+**Source (verified 2026-11-30):** [ESP-IDF - ESP-NOW](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/network/esp_now.html) - the frame format, the peer list, `ESP_ERR_ESPNOW_CHAN` (the error you meet when the channel is wrong), and the rule that the receive callback runs in the Wi-Fi task and must not block.
 
-**Theory you need.** Standard Wi-Fi before one byte of sensor data: scan for SSIDs, 802.11 authentication and association, the WPA2/WPA3 four-way handshake, DHCP, and a TCP three-way handshake. That is seconds of radio-on time. ESP-NOW skips the whole stack: it sends **IEEE 802.11 vendor-specific action frames** directly to a peer MAC address at Layer 2, connectionless, with a 250-byte payload. A node can wake from deep sleep, fire a frame, and return to sleep in milliseconds. *Go deeper: the Espressif ESP-NOW docs.*
+*Optional:* see the frame you just sent in the air - [Appendix C](#-appendix-c---sniffer-recipe).
 
-> **Discussion — show one person.** Show the serial send/receive output and ask: *"What did ESP-NOW skip?"* Write one line in `## Discussion log`.
+**Log it.** Both MACs, the serial output of both boards, and the three errors.
 
-> **Story hook.** *The button that skipped the network.* The night crew's button does not need an IP address, a DHCP lease, or a TCP connection; it needs to tell the gate "pressed" before the person lets go.
+<a id="task-3-prompt"></a>
 
-*Portfolio evidence:* the two MAC addresses and the serial output showing the received payload.
+<details>
+<summary>Task 3 prompt - if you like to use an agent to build the pair from scratch</summary>
 
-### ★ Round 3: Build the ESP-NOW to MQTT bridge
+```text
+Add two PlatformIO Arduino projects for the M5StickS3 in this folder: espnow-sender and espnow-receiver. Use the same board configuration as the screen sketch (platform = espressif32@6.12.0, board = esp32-s3-devkitc-1, board_build.partitions = default_8MB.csv, board_build.arduino.memory_type = qio_opi, USB CDC on boot, m5stack/M5Unified and m5stack/M5PM1). Keep Wi-Fi, broker and node name in include/secrets.h, and add PEER_MAC to the sender.
 
-Can a single ESP32 speak ESP-NOW and connect to standard Wi-Fi simultaneously? Yes — as long as both use the same Wi-Fi radio channel (e.g. Channel 1, 6, or 11).
+Both boards join the same Wi-Fi access point, because ESP-NOW and Wi-Fi share one radio and the AP fixes the channel.
 
-1. Connect Node B (the bridge node) to your OpenWrt router's Wi-Fi network.
-2. Note the Wi-Fi channel of the router:
-   ```cpp
-   int channel = WiFi.channel();
-   ```
-3. When Node B receives an incoming ESP-NOW frame from Node A:
-   - Extract the payload.
-   - Forward it to your OpenWrt Mosquitto broker via MQTT (`client.publish("espnow/sensor/data", jsonPayload)`).
-4. Verify the flow in Node-RED (if available) or MQTT Explorer:
-   `M5 Sensor (ESP-NOW) -> M5 Bridge Node (Wi-Fi) -> OpenWrt Broker -> Node-RED Dashboard (if available) or MQTT Explorer`.
+Sender: every second send a struct { uint32_t seq; uint8_t pressed; float celsius; } with esp_now_send to PEER_MAC; add the peer with esp_now_add_peer and peer.channel = 0; button A sends immediately.
+Receiver: register the receive callback with the arduino-esp32 2.x signature void onRecv(const uint8_t *mac, const uint8_t *data, int len), print its own MAC at boot, and show the counter and the pressed flag on screen.
 
-**Theory you need.** The ESP32 has one 2.4 GHz radio, so the ESP-NOW peer and the Wi-Fi connection must share a channel. The bridge node is the protocol translator: it receives a Layer-2 action frame, parses the struct, serializes it as JSON, and publishes to the broker over TCP. From the broker's point of view, the bridge is just another MQTT client; from the sensor's point of view, there is no network at all. *Go deeper: the ESP-NOW docs and the MQTT cheat sheet.*
+Verify both with pio run. Tell me how to flash them, and what to check if the receiver shows nothing: same channel, correct PEER_MAC, and the download-mode steps.
+```
 
-> **Discussion — show one person.** Show the MQTT message arriving from the bridge and ask: *"Where does the frame become an MQTT message?"* Write one line in `## Discussion log`.
+</details>
 
-> **Story hook.** *The bridge that speaks both.* The gate controller speaks action frames; the dashboard speaks MQTT. The bridge is the only device that has to know both, and it is the seam where the two worlds meet.
+If it fails, the [recovery prompt](#recovery-prompt) applies the same way.
 
-*Portfolio evidence:* the bridge architecture diagram, the `client.publish` line, and the MQTT message in MQTT Explorer or Node-RED.
+### ★ Task 4 - Bridge and measure
 
-### ★ Round 4: Latency and interference shootout
+**Proves:** Goal 4 · **Produces:** the frame as MQTT and two latency numbers.
 
-1. Trigger a physical button press on Node A that controls an LED on Node B via ESP-NOW.
-2. Measure the response time (perceived latency is essentially instantaneous, < 5 ms).
-3. Compare this with triggering the LED via traditional Wi-Fi MQTT through the router:
-   - Notice the difference in latency, especially when the Wi-Fi channel is heavily congested with class traffic.
+1. In `espnow-receiver/src/main.cpp` set `#define BRIDGE 1`, add the broker to its `secrets.h`, flash again. `mosquitto_sub -h 192.168.14.1 -v -t '#'` now shows `<node>/espnow` while the sender still sends.
+2. The same button press also goes through the broker: the sender publishes `espnow/button` and the receiver subscribes to it. Green on the screen is ESP-NOW, blue is MQTT.
+3. Film the press at 240 fps (or use serial timestamps - **state the method**). Count the frames from the button to green, and from green to blue.
+4. Two numbers and one sentence: what the broker path adds, and what that would cost in a control loop.
 
-**Theory you need.** "Latency" here is the time from the physical press to the physical reaction, not the ping time. ESP-NOW is one frame at Layer 2; the Wi-Fi/MQTT path has association state, TCP, the broker, and the return path. Under congestion, the difference is not just milliseconds — it is whether the reaction feels immediate. Measure what you can see (a slow-motion phone video, a logic analyzer, or the serial timestamps) and state the method; an estimate without a method is a guess. *Go deeper: the ESP-NOW docs; repeat the measurement with the class traffic on and off.*
+**Source (verified 2026-11-30):** [MetaGeek - Why channels 1, 6 and 11](https://www.metageek.com/training/resources/why-channels-1-6-11) - why the channel you share is the variable behind the ESP-NOW half of the measurement (page updated 2025-08, now under Oscium).
 
-> **Discussion — show one person.** Show the two paths and your measurement, and ask: *"What did you measure, and what did it cost?"* Write one line in `## Discussion log`.
+**Log it.** The bridge message, the two numbers, and the method behind them.
 
-> **Story hook.** *The gate that reacted in milliseconds.* The far gate cannot wait for a TCP retransmission; the night button cannot keep the radio on for a handshake. The difference is the whole reason for the micro-network.
+<a id="task-4-prompt"></a>
 
-*Portfolio evidence:* the measurement method, the two latency numbers, and one sentence on what the Wi-Fi path added.
+<details>
+<summary>Task 4 prompt - add the bridge from scratch</summary>
 
-### ◇ Stretch: Watch the air — capture ESP-NOW as pcap
+```text
+Start from the working espnow-receiver project in this folder and add MQTT to it. Connect to the broker from include/secrets.h, publish every received ESP-NOW frame as JSON to <node>/espnow, and subscribe to espnow/button. When a frame arrives over ESP-NOW the screen turns green; when a message arrives on espnow/button it turns blue. Keep network calls out of the radio callback: copy the frame into a global and publish from loop(). Reconnect if the broker drops.
 
-ESP-NOW is connectionless, so there is no broker to look at and no TCP connection to follow. The frames are still there on the channel, and an ESP32 in promiscuous mode can hand them to you as an ordinary capture:
+Verify with pio run, then give me the two mosquitto_sub commands to watch both paths.
+```
 
-1. Flash [`sp4rkie/ultra-espnow-sniff`](https://github.com/sp4rkie/ultra-espnow-sniff) to a third ESP32 and capture while Round 2 sends its frames.
-2. Open the pcap and find one ESP-NOW frame: source and destination MAC, the vendor action-frame header, your payload.
-3. Answer: where did the *reliability* go? What would you have to add in your own protocol to notice a lost frame?
+</details>
 
-**Theory you need.** Promiscuous mode puts the radio in monitor mode for the channel; the sniffer sees frames that are not addressed to it, but it will miss some depending on where it sits. There is no ACK, no retransmission, and no broker to tell you a frame was lost; reliability is a decision you add above the frame. A single observer cannot tell a broken link from a badly placed observer. *Go deeper: the [capture recipes](./Z-resources-bank.md#packet-capture-without-a-second-wifi-card) and the sniffer repository.*
+If it fails, the [recovery prompt](#recovery-prompt) applies the same way.
 
-> **Discussion — show one person.** Show the pcap and ask: *"Where did reliability go?"* Write one line in `## Discussion log`.
+### ◇ Task 5 (Stretcher) - Walk the LoRa boards out of the building
 
-*Portfolio evidence:* the pcap, the one-frame breakdown, and the reliability answer.
+**Proves:** Goal 1, with a measured number instead of a datasheet. **Produces:** a range log with distance, RSSI, SNR and antenna per position.
 
-## Ask an LLM — then verify
+Your instructor brings 2-4 LoRa evaluation boards. Do the boring part first: one board sends a counter, the other receives it, three meters apart, indoors. When that works, take them outside and walk until the packets stop.
 
-Use these when a theory box is not enough. Treat every answer as a **claim to test**, not a fact, and run it against your own radios.
+Log per position: distance, RSSI, SNR, antenna in use. Then answer in one sentence each: where did it stop, and what was in the way?
 
-- "Compare Wi-Fi, BLE, LoRaWAN, and ESP-NOW for a battery-powered soil-moisture sensor. Give range, payload, latency, and power trade-offs."
-- "Why does standard Wi-Fi take seconds to send the first byte, while ESP-NOW can send in milliseconds? List the connection steps ESP-NOW skips."
-- "How does an ESP32 receive ESP-NOW frames and publish to MQTT over Wi-Fi at the same time? What channel constraint applies?"
-- "What is the EU duty-cycle limit for the 868 MHz band, and how does it affect a LoRaWAN sensor design?"
-- "My ESP-NOW packets are lost when the room is crowded. What are the likely causes, and how would I measure them?"
+Keep the send rate low. The band is rationed to 1 % airtime, so a tight send loop is a duty-cycle violation, not a range test. Any point-to-point example works ([sandeepmistry/arduino-LoRa](https://github.com/sandeepmistry/arduino-LoRa), or RadioHead `RH_RF95`); keep it to a counter plus RSSI.
 
-Record where the model is wrong, vague, or over-confident in `## Study log`.
+**Source (verified 2026-11-30):** [The Things Network - Duty Cycle](https://www.thethingsnetwork.org/docs/lorawan/duty-cycle), the same 1 % you quoted in the four job answers. It applies to you now.
 
-## 🔁 Optional: the harvest — collect curiosities, swap lists
+### ◇ Task 6 (Stretcher) - A real sensor on the Grove port
 
-> **Optional and ungraded.** The full ritual is in [Module 1](./01-foundations-and-masterclass.md#harvest); run the short version here.
+**Produces:** a temperature on the screen and in MQTT.
 
-As you work, mark the odd bits: a channel mismatch that looked like a dead node, a frame the sniffer missed, a button that reacted late only when the Wi-Fi was busy, a payload that was one byte too large. Put a `?` in the margin or a line under `## Story seeds`. At the break and at the end, swap lists with one person at another pod: briefly, no explaining, every entry gets a source. Anything two pods collected, or that nobody can place, goes to the course channel. The list is the artefact; the conversation is the point.
+Your instructor solders DS18B20 probes to Grove protoboards with a 4.7 kOhm pull-up, data on the yellow line. Power the probe from 3.3 V - ask before using a board labeled 5 V, because a data line pulled to 5 V can damage the S3.
 
-## ✅ Suggested portfolio evidence (proofs of the learning goals)
+1. Flash `ds18b20/`, set `secrets.h`, and watch the value on the screen.
+2. `mosquitto_sub -h 192.168.14.1 -t 'stick-temp/temp'` on the laptop.
+3. Hold the probe in your hand: how many samples until the reading moves? That is the thermal time constant of the probe, not the speed of the sensor.
+4. Optional: put the temperature into the ESP-NOW payload so the receiver shows a real value.
 
-This is a **suggestion, not a checklist** — the learning goals are the contract. A convincing subset, or a better artefact you design yourself, is worth more than a ticked list.
+**Source (verified 2026-12-02):** [DS18B20 datasheet](https://www.analog.com/media/en/technical-documentation/data-sheets/DS18B20.pdf) - 9 to 12 bit resolution, the 4.7 kOhm bus pull-up, and the conversion time that sets your sampling interval.
 
-1. **Radio decision (goals 1 and 2):** the trade-off matrix and the four one-sentence choices.
-2. **Raw frame (goal 3):** the two MACs and the serial send/receive output.
-3. **Bridge (goal 4):** the architecture diagram, the publish line, and the MQTT message arriving from the bridge.
-4. **Latency comparison (goals 2 and 3):** the method, the ESP-NOW number, the Wi-Fi/MQTT number, and what the Wi-Fi path added.
-5. **The running log and discussions:** your `## Study log` with the theory you actually needed, plus `## Discussion log` — one line per discussion.
-6. **Optional sniffer (goal 3):** the pcap, the one-frame breakdown, and the reliability answer.
-7. **Deeper question:** why is connectionless transmission a game-changer for battery-powered edge buttons and sensors?
+**Log it.** The reading, the time to react to your hand, and the interval you chose.
 
-> [!IMPORTANT]
-> Never commit secrets, credentials, private keys, or personal data. Where you did not work entirely alone, link your pod mates and sources.
+<a id="task-6-prompt"></a>
+
+<details>
+<summary>Task 6 prompt - if you like to use an agent to build the temperature sketch from scratch</summary>
+
+```text
+Create a PlatformIO Arduino project in this folder for the M5StickS3 that reads a DS18B20 on GPIO9 (the Grove yellow line) with paulstoffregen/OneWire and milesburton/DallasTemperature. Use the same board configuration as the other projects in this lab (espressif32@6.12.0, esp32-s3-devkitc-1, 8 MB partitions, qio_opi, USB CDC, m5stack/M5Unified, m5stack/M5PM1, 256dpi/MQTT).
+
+Read the sensor every 2 seconds, show the temperature and the MQTT state on screen, and publish the value as a plain number with two decimals to <node>/temp. Read Wi-Fi, broker and node name from include/secrets.h. Handle a missing sensor (reading -127) without crashing.
+
+Verify with pio run, and give me the wiring check: data, GND, 3.3 V, and the 4.7 kOhm pull-up.
+```
+
+</details>
+
+If it fails, the [recovery prompt](#recovery-prompt) applies the same way.
+
+## Ask an LLM - then verify
+
+Treat every answer as a claim to test against your radios.
+
+- "Why does LoRa reach ten kilometers on 20 dBm while Wi-Fi reaches fifty meters on the same power? Give the two terms that carry the difference."
+- "Compare ESP-NOW, BLE and LoRaWAN for a coin-cell button that must work for a year. Which numbers change if it reports every 15 minutes?"
+- "What exactly does a Wi-Fi station do between power-on and its first sensor byte - and which of those steps does ESP-NOW skip?"
+- "My ESP-NOW bridge publishes nothing although the receiver prints frames. What are the three most likely causes?"
+
+When the prepared path does not work, this is the fallback - and paste the file, not a description:
+
+- "Here is my `platformio.ini` and the exact error `Failed to connect to ESP32-S3: No serial data received`. The board is an M5StickS3. Give me the three most likely causes and one command to check each."
+- "Here is a working sketch that turns the screen green when it receives `green` on `stick-a/led/set` [paste `module5-lab/screen-mqtt/src/main.cpp`]. Change it so a number from 0 to 255 on the same topic sets the backlight instead. Keep Wi-Fi, MQTT and the button part unchanged, and list the lines you changed."
+- "The upload succeeds, the serial monitor is empty and the screen stays black. Here is the `platformio.ini` and the sketch [paste both]. What are the three most likely causes?"
+
+A working sketch plus one change is the shape that works. If the agent rewrites the whole file, ask it for a diff and check that the Wi-Fi and MQTT blocks are untouched.
+
+Wrong, vague or over-confident answers go into `## Study log`.
+
+## 🔁 Curiosities
+
+Collect the odd bits in `## Study log` and say them out loud - a frame that arrived twice, a channel that moved by itself, a latency number that was a timer artefact.
+
+## ✅ Evidence
+
+1. The four answers from the screening and your computed link budget, with the term free space leaves out named.
+2. The four job answers, in your own words, with the unverified number marked.
+3. The command that turned the screen green and the button message in the broker (Task 2).
+4. Both MACs and the serial output of both boards (Task 3).
+5. The bridge message, the two latency numbers and the method (Task 4).
+6. *Optional:* the pcap (Appendix C), the LoRa walk log (Task 5), or the temperature trace (Task 6).
 
 ## 📚 Resources
 
-- [Espressif ESP-NOW documentation](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/network/esp_now.html) — peers, callbacks, and channel behavior.
-- [IEEE 802.11](https://en.wikipedia.org/wiki/IEEE_802.11) — the standard behind both Wi-Fi and ESP-NOW action frames.
-- [esp32_eth_wifi_bridge](https://github.com/martin-ger/esp32_eth_wifi_bridge) and [ultra-espnow-sniff](https://github.com/sp4rkie/ultra-espnow-sniff) — two ways to get packets off the air and into a pcap.
-- [Bluetooth Low Energy](https://en.wikipedia.org/wiki/Bluetooth_Low_Energy) — connection intervals and payload limits.
-- [LoRa Alliance](https://lora-alliance.org/) and the [LoRaWAN specification](https://lora-alliance.org/resource-hub/) — long range, low power, duty cycle.
-- [ISM radio band](https://en.wikipedia.org/wiki/ISM_radio_band) — the regulatory context.
-- The [resource bank's wireless references](./Z-resources-bank.md#pre-class-videos-by-module) and [capture recipes](./Z-resources-bank.md#packet-capture-without-a-second-wifi-card).
+One verified primary source per task, checked 2026-11-30 unless dated otherwise. If a link rots, say so in `## Study log` - that is a finding, not an excuse.
+
+**Start here - two videos** (screened in class at 1.5x with German auto-subtitles; questions in Task 1).
+
+- [#112 LoRa / LoRaWAN De-Mystified](https://www.youtube.com/watch?v=hMOwbNUpDQA) - 2017, link budget and why sub-GHz is rationed.
+- [#172 ESP32/ESP8266 point-to-point (ESP-NOW), compared with LoRa](https://www.youtube.com/watch?v=6NsBN42B80Q) - 2017, the honest comparison.
+
+Then, one per task:
+
+- [The Things Network - Duty Cycle](https://www.thethingsnetwork.org/docs/lorawan/duty-cycle) - ETSI sub-bands, 1 % at 868.0–868.6 MHz (the four answers, and Task 5).
+- [ESP-IDF - ESP-NOW](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/network/esp_now.html) - frames, peers, channel rules, v1.0/v2.0 sizes, callback rules (Tasks 3-4).
+- [arduino-mqtt (lwmqtt)](https://github.com/256dpi/arduino-mqtt) - the maintained MQTT client, ESP32 example included (Tasks 2 and 4).
+- [MetaGeek - Why channels 1, 6 and 11](https://www.metageek.com/training/resources/why-channels-1-6-11) - 2.4 GHz overlap; page updated 2025-08 (Task 4).
+- [The lab](./module5-lab/) - the four runnable projects and the flash card: udev, download mode, troubleshooting (Tasks 2-4 and 6).
+- [M5StickS3 documentation](https://docs.m5stack.com/en/core/StickS3) - the board, the pin map and the official `platformio.ini` (Tasks 2-4).
+- [M5Unified](https://github.com/m5stack/M5Unified) - the library that drives the screen, the power chip and the buttons on every board here.
+- [DS18B20 datasheet](https://www.analog.com/media/en/technical-documentation/data-sheets/DS18B20.pdf) - resolution, conversion time, the 4.7 kOhm pull-up (Task 6).
+- [sandeepmistry/arduino-LoRa](https://github.com/sandeepmistry/arduino-LoRa) - the smallest point-to-point LoRa sketch (Task 5).
+- [Arduino-ESP32 - ESP-NOW class API](https://docs.espressif.com/projects/arduino-esp32/en/latest/api/espnow.html) - the newer `ESP32_NOW.h` wrapper; the sketches here use the C API instead (Appendix A).
+- [Getting Started with ESP-NOW (Random Nerd Tutorials)](https://randomnerdtutorials.com/esp-now-esp32-arduino-ide/) - written tutorial with a video; the sender/receiver pair is the same shape as Appendix A. *While reading:* which steps does ESP-NOW skip, and why must both boards sit on the same channel?
+- [Appendix D](#-appendix-d---further-watching) - five more videos on LoRa, antennas and range, for after the session.
+- The [resource bank](./Z-resources-bank.md) - capture recipes, MQTT cheat sheet.
+
+**Backup board.** An M5StickC Plus/Plus2 (ESP32, not S3) uses `board = m5stick-c` and has a real red LED on **GPIO10, active low**. The sketches here are written for the S3; ask before switching.
 
 ---
 
-[← Previous: Module 4](./04-mqtt-and-integration.md) | [Back to front page](../README.md) | [Quick module index](./00-index.md) | [Next: Module 6 — Industrial Protocols & Edge Bridging →](./06-industrial-protocols-and-bridging.md)
+## 📎 Appendix A - Reference sketches
+
+**The runnable versions are in [the lab](./module5-lab/)** - the same programs, with the MQTT client in the sender and the bridge behind a flag. What follows is the reading copy: the smallest shape of each piece, for when you want to see what the code on your board does.
+
+One trap before you read: the receive-callback signature depends on the core. The lab pins **arduino-esp32 2.x** (`espressif32@6.12.0`), so it uses `const uint8_t *mac`; **3.x** uses `esp_now_recv_info_t *`. The C functions are documented in ESP-IDF (the ESP-NOW source). arduino-esp32 3.x also ships a class API (`ESP32_NOW.h`, `ESP_NOW.begin()`); pick one and do not mix the two.
+
+**MAC printer**
+
+```cpp
+#include <WiFi.h>
+void setup() { Serial.begin(115200); WiFi.mode(WIFI_STA); Serial.println(WiFi.macAddress()); }
+void loop() {}
+```
+
+**Sender**
+
+```cpp
+#include <WiFi.h>
+#include <esp_now.h>
+
+uint8_t peerMAC[] = {0x24, 0x6F, 0x28, 0x00, 0x00, 0x00};   // receiver's MAC
+typedef struct { char device[16]; float temp; int count; } msg_t;
+msg_t data;
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.mode(WIFI_STA);
+  if (esp_now_init() != ESP_OK) { Serial.println("init failed"); return; }
+  esp_now_peer_info_t peer = {};
+  memcpy(peer.peer_addr, peerMAC, 6);
+  peer.channel = 0;                 // current channel
+  peer.encrypt = false;
+  esp_now_add_peer(&peer);
+}
+
+void loop() {
+  strcpy(data.device, "node-a");
+  data.temp = 22.4;
+  data.count++;
+  esp_now_send(peerMAC, (uint8_t *)&data, sizeof(data));
+  Serial.printf("sent #%d\n", data.count);
+  delay(1000);
+}
+```
+
+**Receiver**
+
+```cpp
+#include <WiFi.h>
+#include <esp_now.h>
+
+typedef struct { char device[16]; float temp; int count; } msg_t;
+
+void on_recv(const esp_now_recv_info_t *info, const uint8_t *buf, int len) {
+  msg_t *m = (msg_t *)buf;
+  Serial.printf("from %02x:%02x:%02x:%02x:%02x:%02x  %s %.1f #%d\n",
+    info->src_addr[0], info->src_addr[1], info->src_addr[2],
+    info->src_addr[3], info->src_addr[4], info->src_addr[5],
+    m->device, m->temp, m->count);
+}
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.mode(WIFI_STA);
+  esp_now_init();
+  esp_now_register_recv_cb(on_recv);
+}
+void loop() {}
+```
+
+**Bridge** - same callback, plus MQTT. Keep the Wi-Fi connection: `WiFi.begin(ssid, pass)` before `esp_now_init()`, and note `WiFi.channel()` as the channel the peer must use. The radio callback only copies; `loop()` publishes, so a slow broker never blocks the Wi-Fi task.
+
+```cpp
+#include <WiFi.h>
+#include <esp_now.h>
+#include <MQTT.h>
+
+WiFiClient net;
+MQTTClient mqtt;                  // 128 B read + 128 B write by default
+
+typedef struct { char device[16]; float temp; int count; } msg_t;
+volatile bool pending = false;
+msg_t latest;
+
+void on_recv(const esp_now_recv_info_t *info, const uint8_t *buf, int len) {
+  if (len != sizeof(msg_t)) return;
+  memcpy(&latest, buf, sizeof(latest));
+  pending = true;                 // copy only, no MQTT from here
+}
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.mode(WIFI_STA);
+  WiFi.begin("podNN", "wifipassword");
+  while (WiFi.status() != WL_CONNECTED) delay(200);
+  Serial.printf("channel %d\n", WiFi.channel());     // the peer must use this one
+  mqtt.begin("192.168.14.1", net);
+  esp_now_init();
+  esp_now_register_recv_cb(on_recv);
+}
+
+void loop() {
+  if (!mqtt.connected()) mqtt.connect("espnow-bridge");
+  mqtt.loop();
+  if (pending) {
+    pending = false;
+    char json[96];
+    snprintf(json, sizeof(json), "{\"device\":\"%s\",\"temp\":%.1f}", latest.device, latest.temp);
+    mqtt.publish("espnow/sensor", json);
+  }
+}
+```
+
+## 📎 Appendix B - the study
+
+Read this **when a move makes you want it**, not before.
+
+**Bands.** IoT radios live in unlicensed ISM bands. 2.4 GHz is worldwide and fast, but absorbed by water and walls, and shared with Wi-Fi, BLE, Zigbee and microwave ovens. Sub-GHz (868 MHz in the EU) penetrates better and reaches further at lower power, but regulators ration it: 1 % duty cycle on the main LoRaWAN channels means 864 seconds of airtime per day. Range and power are not properties of a chip; they are properties of antenna, wall, duty cycle and neighboring traffic.
+
+**The physics in one paragraph.** Free-space path loss grows with the square of distance and the square of frequency - every doubling of distance or frequency costs about 6 dB. Walls, glass and people add absorption, and 2.4 GHz water (leaves, bodies, rain) is the worst case. Lower frequency also *bends* better around obstacles, which is why sub-GHz reaches through a polytunnel that 2.4 GHz cannot. Spreading: Wi-Fi uses OFDM, BLE GFSK, LoRa a chirp spread spectrum - three ways to put bits on a carrier. You are not asked to derive them, only to know the name and the consequence (bandwidth vs. range vs. robustness).
+
+**Link budget by hand.** Received power = transmit power + both antenna gains - cable losses - path loss. Subtract the receiver sensitivity (mind the sign) and you have the margin. Free-space path loss at 868 MHz is `32.44 + 20·log10(868) + 20·log10(d_km)` dB: 91 dB at 1 km, 6 dB more per doubling. Note the name - *free space*. Everything the model leaves out is what makes the real answer smaller.
+
+**The medium is shared.** Radio has no switch: everyone on the channel contends. 802.11 uses CSMA/CA - listen, wait a random backoff, transmit, wait for an ACK, retransmit if none. Two nodes that cannot hear each other still collide (hidden node). ESP-NOW skips association but not the contention: your frame still waits behind whatever else is in the air, which is exactly what the measurement move measures.
+
+**Why a Wi-Fi join is expensive.** Scan → authenticate → associate → WPA handshake → DHCP → DNS → TCP. Seconds of radio-on time before the first payload, repeated after every roam. ESP-NOW replaces that with one vendor-specific action frame addressed to a MAC.
+
+**What "connectionless" costs.** No association, no ACK you can rely on, no retransmission, no broker keeping last value. Frame loss is normal. Reliability is something you add above the frame - sequence numbers, an ACK topic, or accepting loss.
+
+**Frame size and rate.** Version 1.0 carries at most 250 bytes per frame at a default bit rate of 1 Mbps; version 2.0 (newer chips and IDF releases) raises the payload to 1470 bytes. Either way the frame is small compared with a Wi-Fi frame's 1500-byte payload: the protocol is built for frequent little readings, not bulk transfer. Check which version your board and core give you before you plan a payload.
+
+**Encryption.** ESP-NOW uses CCMP with a PMK/LMK pair; without an LMK for the peer, frames are unencrypted. In this lab: unencrypted, sensor values only.
+
+**The bridge's constraint.** One 2.4 GHz radio. The ESP-NOW peer and the Wi-Fi link must share a channel; a mismatch is `ESP_ERR_ESPNOW_CHAN` on the sender and silence on the receiver.
+
+**Measurement.** "Latency" is physical press to physical reaction, not ping. The method is part of the number: phone slow-motion at 240 fps resolves ~4 ms per frame; a serial timestamp measures the firmware, not the light.
+
+## 📎 Appendix C - sniffer recipe
+
+1. Flash [`sp4rkie/ultra-espnow-sniff`](https://github.com/sp4rkie/ultra-espnow-sniff) to a third ESP32; it puts the radio in promiscuous mode on your channel.
+2. Capture while you send frames, open the pcap, find one vendor action frame: source/destination MAC, the vendor header, your payload.
+3. A single observer proves presence, never absence - it misses frames depending on where it sits. Say so in your answer.
+
+## 📎 Appendix D - further watching
+
+Not required. These are for the evening when LoRa or the antennas got interesting, or for the stretcher walk in Task 5. All from Andreas Spiess, all still online (checked 2026-12-02).
+
+- [#296 LoRa propagation, range, antennas and link budget](https://www.youtube.com/watch?v=BOc3N3Yl38o) - a recorded stage talk; the slow version of the arithmetic from #112, with propagation and antennas on top.
+- [#182 ESP32 LoRa boards: what you need to know before you buy](https://www.youtube.com/watch?v=CJNq2I_PDHQ) (2018) - the ESP32, the transceiver, the antenna and the power management, judged as a buyer.
+- [#188 Antenna tutorial incl. a cheap DIY antenna tester](https://www.youtube.com/watch?v=J3PBL9oLPX8) (2018) - what antennas actually do, and how to measure one without a lab.
+- [#120 LoRa/LoRaWAN range world record attempt](https://www.youtube.com/watch?v=adhWIo-7gr4) (2017) - how far it really goes when someone takes it seriously.
+- [#257 Sigfox vs. LoRaWAN](https://www.youtube.com/watch?v=_Pj0nGPgN3s) (2019) - the other LPWAN, and why link budget and message size move together.
+
+*Two questions to carry into the stretcher walk:* (1) In #182, which three parts of a board decide what its radio can do? (2) In #120, the expensive antennas did not win by the margin you would expect - what does that say about the link budget from #112?

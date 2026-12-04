@@ -27,9 +27,9 @@ Configure IPv4 addressing, CIDR subnetting, default gateways, and routing tables
 [Subnetz und DHCP-Reservierung](#task-6),
 [Heimnetz](#task-8).
 
-Beim Wechsel auf `/26` habe ich berechnet, welche Adressen im Pod-LAN liegen. So
-konnte ich erklären, warum `.50` im Subnetz liegt, aber außerhalb des dynamischen
-DHCP-Pools.
+Beim Umstellen des Pod-LANs auf `/26` habe ich verstanden, warum eine Adresse
+zum Subnetz gehören und trotzdem außerhalb des dynamischen DHCP-Pools liegen
+kann. Genau das war bei der reservierten `.50` der Fall.
 
 <a id="lg2"></a>
 ### LG2 – Netzdienste
@@ -41,8 +41,9 @@ NAT.
 [DHCP-Reservierung](#task-6),
 [Portweiterleitung und NAT](#task-7).
 
-Im Paketmitschnitt konnte ich die vier DHCP-Nachrichten derselben Anfrage
-zuordnen. Der NAT-Test zeigte mir anhand der Verbindungstabelle, wie der WAN-Port
+Als ich im Mitschnitt `Discover`, `Offer`, `Request` und `ACK` derselben
+Anfrage zugeordnet habe, wurde mir klar, wie der Laptop zu seiner Adresse
+kommt. Später konnte ich in der NAT-Tabelle nachvollziehen, wie der WAN-Port
 `11883` auf den Broker-Port `1883` weitergeleitet wurde.
 
 <a id="lg3"></a>
@@ -60,9 +61,9 @@ LuCI web interface — from factory firmware to a working pod LAN with a WAN upl
 [Router im Heimnetz](#task-8),
 [OpenWrt und Hersteller-Firmware](#task-9).
 
-Beim Einrichten von Extroot habe ich in LuCI geprüft, dass der USB-Speicher als
-`/overlay` eingebunden war. Daran konnte ich nachvollziehen, welche Aufgabe er bei
-knappem internem Flash übernimmt.
+Als ich nach dem Einrichten von Extroot in LuCI gesehen habe, dass der
+USB-Speicher als `/overlay` eingebunden war, habe ich verstanden, wo OpenWrt
+seine beschreibbaren Dateien bei knappem internem Flash ablegen kann.
 
 <a id="lg4"></a>
 ### LG4 – Paketmitschnitt
@@ -73,8 +74,10 @@ with Wireshark, `tshark`, or as text — without needing a second network adapte
 **Nachweise:** [LAN-Mitschnitt](#task-5),
 [NAT-Mitschnitt](#task-7).
 
-Beim Auswerten des `tcpdump`-Mitschnitts habe ich die ARP-Anfrage nach der
-Gateway-MAC von der DNS-Anfrage zur Namensauflösung unterschieden.
+Beim Auswerten des `tcpdump`-Mitschnitts wurde mir der Unterschied zwischen ARP
+und DNS konkret klar. Eine Anfrage suchte nach der MAC-Adresse des Gateways,
+die andere löste einen Namen auf. Beides ließ sich am Router im selben
+Mitschnitt sehen.
 
 ## Network plan
 
@@ -484,5 +487,7 @@ Bei einer Übergabe müssen persönliche Zugangsdaten vorher entfernt werden.
 Meine Erfahrungen stehen in der [Reflexion zu Modul 2](../Reflections/ref02.md).
 
 ## Hilfsmittel und KI-Nutzung
+
+Codex half, die Lernmomente anhand der Versuche und bisherigen Notizen zu formulieren.
 
 KI habe ich beim Formulieren der Texte verwendet.

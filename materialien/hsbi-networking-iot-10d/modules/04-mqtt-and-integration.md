@@ -28,7 +28,7 @@ Operations lead **Rosa Klein** asks the question that changes the architecture: 
 **Your challenge.** Follow the warehouse from one-to-one to decoupled, and know when to stop. You are done when you can show:
 
 1. An **HTTP endpoint** on your Node-RED that takes a reading from your laptop and shows it — plus one sentence on what the sender had to know.
-2. A **topic tree** with the QoS and retain decisions written down, and the will behaviour you measured.
+2. A **topic tree** with the QoS and retain decisions written down, and the will behavior you measured.
 3. A **CoAP interface** on the same data, reached from another machine.
 4. **Three bridges** that move an event between different systems, at least one of them in the reverse direction.
 5. One paragraph on MQTT vs CoAP vs HTTP — transport, cost, and security posture.
@@ -133,7 +133,7 @@ Now take the same reading through the MQTT broker (your Mosquitto on the router)
    > mosquitto_sub -i node-you -k 10 -t 'nothing/here' \
    >   --will-topic 'cold/ac/status' --will-payload 'offline' --will-retain
    > ```
-   > Its `Ctrl+C` sends a proper `DISCONNECT` (measured: nothing appeared for 28 s), so the polite case is free — but that behaviour belongs to the tool, not to MQTT, and on Windows the same CLI installs no `Ctrl+C` handler, so there `Ctrl+C` *is* the hard case. Two tools, two answers: that is the lesson.
+   > Its `Ctrl+C` sends a proper `DISCONNECT` (measured: nothing appeared for 28 s), so the polite case is free — but that behavior belongs to the tool, not to MQTT, and on Windows the same CLI installs no `Ctrl+C` handler, so there `Ctrl+C` *is* the hard case. Two tools, two answers: that is the lesson.
 
 5. **QoS.** Publish the same message at `-q 0`, `-q 1`, `-q 2` and note what the broker acknowledged. Duplicates are rare on a working LAN — explain *when* QoS 1 duplicates instead of waiting for one.
 
@@ -148,7 +148,7 @@ Now take the same reading through the MQTT broker (your Mosquitto on the router)
 
 **CoAP appears in this table before you have met it.** Treat that column as a promissory note: [Task 3](#-task-3--a-little-bit-of-coap) is where it stops being a comparison and becomes something you can actually call — and where the missing broker sends its bill.
 
-**Theory you need.** MQTT decouples in three dimensions: **space** (publishers and subscribers know only the broker), **time** (retained messages and sessions let a late subscriber catch up), and **synchronisation** (publishing is non-blocking). The broker notices a dead client in one of two ways, and the difference matters: a **closed connection** is detected at once, a **silent** one only when the keepalive expires. A graceful `DISCONNECT` is a third case again — the client says goodbye, so the will stays unpublished and the retained state keeps the last true value.
+**Theory you need.** MQTT decouples in three dimensions: **space** (publishers and subscribers know only the broker), **time** (retained messages and sessions let a late subscriber catch up), and **synchronization** (publishing is non-blocking). The broker notices a dead client in one of two ways, and the difference matters: a **closed connection** is detected at once, a **silent** one only when the keepalive expires. A graceful `DISCONNECT` is a third case again — the client says goodbye, so the will stays unpublished and the retained state keeps the last true value.
 
 > **You are not done with theory until you answer this:** the broker in this lab is `1883`, plaintext, and anyone on the overlay can read and write everything. What would a real warehouse need, and what does the protocol already give you to build it on? One paragraph in `## Study log`.
 
@@ -253,6 +253,14 @@ A suggestion, not a checklist — the learning goals are the contract, and an ar
 
 ## 📚 Resources
 
+Verified 2026-12-01. **Optional for this run:** the video and the dates were added after the session. The one correction that is not optional: PubSubClient is unmaintained, use `arduino-mqtt`.
+
+**Watch - two questions to answer in your log.**
+
+- [HiveMQ - MQTT Essentials video series](https://www.hivemq.com/blog/mqtt-essentials-video-series) (short episodes, one concept each). *While watching:* (1) Which QoS would you use for a doorbell, and which for a billing event? (2) What does retain do for a late subscriber — and what does it *not* do?
+
+**Read.**
+
 - [MQTT 5.0 specification](https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.html) and [mqtt.org](https://mqtt.org/) — the protocol reference.
 - [HiveMQ: MQTT essentials](https://www.hivemq.com/mqtt-essentials/) — the readable guide to topics, QoS, retain, and LWT.
 - [Node-RED documentation](https://nodered.org/docs/) — flows, context, and dashboards.
@@ -263,7 +271,7 @@ A suggestion, not a checklist — the learning goals are the contract, and an ar
 - [`node-red-contrib-coap`](https://flows.nodered.org/node/node-red-contrib-coap) — the `coap request`, `coap in` and `coap response` nodes.
 - [MicroPython `umqtt`](https://github.com/micropython/micropython-lib/tree/master/micropython/umqtt.simple) — the small MQTT client for the router path.
 - [M5Stack documentation](https://docs.m5stack.com/) — the boards and sticks the instructor brings; their Arduino examples are the shortest path to a first publish.
-- [PubSubClient](https://pubsubclient.knolleary.net/) — the usual small MQTT client for Arduino/PlatformIO boards.
+- [arduino-mqtt](https://github.com/256dpi/arduino-mqtt) — the maintained MQTT client for Arduino/PlatformIO. PubSubClient, the older default in tutorials, is unmaintained since 2026 and caps a packet at 256 bytes.
 - [IoTempower](https://iotempower.us) — declarative node setup and OTA deploy; Module 7 takes it apart.
 - [Chatto](https://github.com/chattocorp/chatto) — the self-hosted chat the class uses; compare a room with a topic. Its [self-hosting docs](https://docs.chatto.run/) cover the HTTP API and incoming webhooks that Task 4 talks to.
 - The [resource bank](./Z-resources-bank.md) — the [protocol/port table](./Z-resources-bank.md#protocol-port-table), the [`uv` environment](./Z-resources-bank.md#python-environment-with-uv-optional), and the [MQTT command cheat sheet](./Z-resources-bank.md#mqtt-command-cheat-sheet).

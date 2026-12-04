@@ -7,3 +7,4 @@ Die Dateinummer entspricht der Modulnummer. Die Pre-Study steht als Modul 0 in `
 - [Modul 1](ref01.md) – MQTT, Node-RED und Temperaturanzeige
 - [Modul 2](ref02.md) – OpenWrt, DHCP und NAT
 - [Modul 3](ref03.md) – Nebula und MQTT über das Overlay
+- [Modul 4](ref04.md) – MQTT, CoAP und Node-RED-Bridges
