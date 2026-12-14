@@ -88,6 +88,11 @@ records short; link to the artefact instead of pasting it.
 | [D29](#d29) | IoTempower is one framework, not the curriculum; sustainability is a mention (reuse, not procurement) | accepted | Module 7, Appendix A |
 | [D30](#d30) | Screen the LoRa videos in class; the link budget is the exercise | accepted | Module 5, first move |
 | [D31](#d31) | Module 5 ships the code; students flash and change constants | accepted | Module 5, [`modules/module5-lab/`](../modules/module5-lab/README.md) |
+| [D32](#d32) | Fleet capability is assessed tool-agnostically; IoTempower is demonstrated, not required | accepted | Module 7, syllabus, resource bank |
+| [D33](#d33) | The project kickoff follows Module 7, not Module 6 | accepted | Syllabus, Modules 6–8, 00-index |
+| [D34](#d34) | Module 6 opens with a role jigsaw; every video carries notes and two questions | accepted | Module 6, resource bank |
+| [D35](#d35) | Overlay paths are measured, not assumed; no class demo depends on a direct link between two same-NAT clients | accepted | Module 3, [`nebula-path-notes.md`](./nebula-path-notes.md) |
+| [D36](#d36) | Module 7 is a framework session: demands, quickstart in parallel, matrix, gap list; the device studio moves to a coding session | accepted | Module 7, [`module7-session.md`](./module7-session.md) |
 
 ## 1. Provenance — how this class came to be
 
@@ -732,15 +737,18 @@ was easy to misread as 48 clock hours and made planning unnecessarily hard. Ü, 
 and P are administrative labels; in this class they are all hands-on studio time
 with at least one instructor present and almost no lecture.
 
-**Decision.** Publish and plan in **school hours**, explain the 45-minute unit once in
-the syllabus, and treat Ü, BS, and P as the same active format in the room. Use the
+**Decision.** Publish and plan in **school hours**, explain the 45-minute unit once in the
+syllabus, and treat Ü, BS, and P as the same active format in the room. Use the
 real dates: Module 3 on Nov 20, Module 4 on Nov 27, Module 5 on Dec 4, Module 6 plus
-project kickoff on Dec 11, Module 7 clinic plus project build on Dec 14, project
+project kickoff on Dec 11, Module 7 fleet and device session plus project build on Dec 14, project
 build on Dec 15/18/21, and presentation on Dec 22. Module 3 gets one 4-school-hour
 date. No per-task time estimates are added to modules.
 
-**Consequences.** Module 6 must fit its first slot and may leave finishing work as
-homework before the kickoff. Module 7 is a 3-hour clinic; the full task set remains
+**Superseded in part by [D33](#d33) (2026-12-11):** Dec 11 is Module 6 both slots; the project
+kickoff moves to Dec 14 after Module 7 and Checkpoint 2.
+
+**Consequences.** D33 gives Module 6 both slots on Dec 11 and moves the kickoff to Dec 14.
+Module 7 remains a 3-hour fleet and device session ([D32](#d32)), and the full task set remains
 for a future run. The project has no long homework gap, so it must be scoped for
 in-class work. The administrative labels stay compatible with the traditional
 module handbook and Prüfungsordnung while the room keeps the modern studio format.
@@ -984,6 +992,8 @@ re-bundle cycle that comes with it.
 - **IoTempower stays what it is in Module 7: one IoT framework that simplifies PlatformIO and the Arduino IDE.** The class teaches the discipline it encodes — a declarative node, a stable identity, one deployment path — not the tool. There is no pivot to a framework-first curriculum; the MCU-level work (radio, latency, a raw frame) stays in Module 5, and a student must be able to say why they would choose IoTempower over a raw PlatformIO project.
 - **Sustainability is a mention, not a goal or a module.** The class points at reuse it already practices: IoTempower and Node-RED install on [Termux](https://github.com/iotempire/iotempower/blob/master/doc/installation.rst), so an old Android phone can be a node host; a Raspberry Pi 4 is a lab server; the Pi fleet becomes fieldbus trainers instead of e-waste ([`module6-kickcat-lab/`](./module6-kickcat-lab/README.md)). One short paragraph in [Module 7](../modules/07-fleet-management-and-iotempower.md) carries it. No new learning goal, no assessment, no CO2 arithmetic.
 
+**Assessment note.** [D32](#d32) (2026-12-05) narrows the assessment to the capability; the Module 7 demo stays.
+
 **Why.** The instructor wrote IoTempower, so the class must be able to say out loud that the framework is a convenience, not the subject — otherwise the course reads as training for one author's tool, and the de-bloat rule ([D26](#d26)) is broken in the most expensive way. The handbook is the constraint ([D1](#d1)); sustainability is not in its outcomes, so it can be a lens but not a goal. The name is also honest: the “S” in *Putting the S back into IoT* (DEBS 2024) is **Sensor and Actor Systems**, so sustainability is a separate axis and should not borrow that paper's authority.
 
 **Consequences.** Students can argue framework versus raw PlatformIO with the same evidence; the Pi fleet gets a stated purpose (pod servers, measurement stations, fieldbus trainers); sustainability claims stay concrete (device lifetime, reuse) instead of decorative. If a cohort wants more, the next step is a measured case — for example, how many labs ran on hardware that would otherwise have been scrapped — not a new module.
@@ -1018,13 +1028,110 @@ re-bundle cycle that comes with it.
 
 **The StickS3 has no user LED.** Its only LED is the battery-charge indicator behind the PMIC (M5PM1, I2C `0x6e`, `PYG0_CHG_STAT`), not a GPIO. The screen is the output. The M5StickC Plus is the backup board: `board = m5stick-c`, red LED on GPIO10, active low.
 
-**Consequences.** The module now carries an experimental bar above the hands-on half. Writing code from scratch moves to Module 7 (IoTempower) and to the project. The lab is tracked student material, `secrets.h` is git-ignored, and the four sketches compile against the pinned platform (checked 2026-12-02 on a clean toolchain). Appendix A keeps the small reading copies and points at the lab, which is duplication to trim next run.
+**Consequences.** The module now carries an experimental bar above the hands-on half. Writing code from scratch moves to Module 7 (device studio) and to the project. The lab is tracked student material, `secrets.h` is git-ignored, and the four sketches compile against the pinned platform (checked 2026-12-02 on a clean toolchain). Appendix A keeps the small reading copies and points at the lab, which is duplication to trim next run.
 
 **Alternatives rejected.** Writing the sketches in class - no time and no prior C++. Only a demo by the instructor - the goals need the students' hands. A different board (ESP32 MiniKit, Wemos D1) - the StickS3 is what the class owns, and the official M5Stack path works.
 
 **Evidence.** [`modules/module5-lab/`](../modules/module5-lab/), four projects compiled 2026-12-02; Module 5 Tasks 2-4 and 6; the flash card in the lab README.
 
 **Revisit when** the next cohort has PlatformIO experience, or when Module 5 gets a second slot and can afford the blank-file version.
+
+<a id="d32"></a>
+### D32 - Fleet capability is assessed tool-agnostically; IoTempower is demonstrated, not required
+
+**Status:** accepted for WS 2026/27.
+
+**Context.** D29 already says IoTempower is one framework, not the curriculum, but the syllabus still named it in learning goal 8, must-have 6, and the rubric. The instructor wrote the framework, so a required tool reads as training for one author's project. The cohort asked for device practice and home-lab work, and Module 7 is the only slot before Checkpoint 2.
+
+**Decision.** Module 7 is a fleet show, an ecosystem map, a device studio, and one OTA. The instructor updates the class fleet with IoTempower as a demonstration, not a clinic. Students choose a documented tool for their own node and the project: IoTempower, ESPHome, Tasmota, or a small PlatformIO/ArduinoOTA script. The must-have is the capability - declarative configuration, a stable identity, OTA, post-reboot proof, rollback - not the brand. Home Assistant, openHAB, and FHEM are hubs, not firmware; Node-RED stays the integration layer. Home Assistant is an optional project track and an optional home-lab stretch.
+
+**Why.** Aligns the assessment with D29, removes the author's-tool critique, and spends the slot on practice that feeds the project's 4+ nodes. The fleet discipline survives because the evidence is the same: the first message after the reboot, not the command's exit code. A demo on thirty sticks teaches the pattern faster than a three-hour clinic.
+
+**Consequences.** Syllabus goal 8, must-have 6, and the rubric lose the brand. Module 7 is reworked. The class needs one known-good baseline per board (StickS3, Nano C6) and a one-page ecosystem map. Tasmota v16.0.0 (2026-10-16) has an ESP32-C6 binary and Berry in every `tasmota32` build, but a StickS3 is not a plug-and-play Tasmota target. Teams whose tool is not working by Checkpoint 2 switch to a baseline. The project still requires an OTA path; a team that hand-flashes four nodes does not meet it.
+
+**Alternatives rejected.** Keep IoTempower required - the conflict D29 names. Drop the fleet goal - loses the systems lesson and weakens the project. Make Home Assistant a core module - a host, a port, an account, and a duplicate of Node-RED's role.
+
+**Evidence.** Syllabus goals, tools, must-have, and rubric; Module 7 (2026-12-05); the ecosystem map in the resource bank; licenses checked 2026-12-05 (IoTempower MIT, ESPHome GPLv3 runtime plus MIT tooling, Tasmota GPLv3, Home Assistant Apache-2.0, openHAB EPL-2.0, FHEM GPL); Tasmota v16.0.0 release notes; **the Nano C6 already ran ESP-NOW in Module 5** - two students and Fabian got it working with Claude on 2026-12-04, which makes the C6 a first-class studio board rather than a risk.
+
+**Revisit when** a cohort wants framework depth, a follow-up class takes it, or a baseline fails on the class hardware.
+
+**Superseded in part by [D36](#d36) (2026-12-12):** the *assessment* stays tool-agnostic and unchanged; the *session shape* is now demands, a parallel quickstart, a matrix and a gap list, and the device studio moved to a coding session.
+
+<a id="d33"></a>
+### D33 - The project kickoff follows Module 7, not Module 6
+
+**Status:** accepted for WS 2026/27.
+
+**Context.** Module 7 now teaches the framework and ecosystem choice (D32). The old timetable put the kickoff at the end of Module 6, so teams chose a fleet tool before the session that compares the tools. Module 6 was also squeezed into one slot, while its simulated bridge and the EtherCAT capture need room.
+
+**Decision.** Dec 11 is Module 6 in both slots; there is no kickoff. Dec 14 is Module 7 in the P slot, Checkpoint 2 at the start of the first BS slot, and the project kickoff in the BS slots. Aim for one BS slot for the kickoff, so the other is the first build; the build continues Dec 15, Dec 18, and Dec 21. Keep the kickoff at its earlier length, two school hours.
+
+**Why.** Teams should choose a tool after the framework session, not before it. The move restores the sequence Module 6 → Module 7 → kickoff → build, and gives Module 6 the second slot it needs. The cost is at most one BS slot of project build; capping the kickoff at two school hours keeps the loss to that.
+
+**Consequences.** The project build is roughly 12-14 school hours, not 16. Teams should bring story ideas and a draft requirement list to Dec 14, so the kickoff is a pitch and a decision. If the room is behind, the first build starts on Dec 15 rather than in the second BS slot. The syllabus timetable, Module 6/7/8 course placements, the module index, and the assessment checklist are updated.
+
+**Alternatives rejected.** Keep the kickoff on Dec 11 - the tool choice precedes the framework session. Use the Dec 11 second slot for project pre-work - a second kickoff-like activity before the frameworks, and it costs Module 6 the room it needs. Move Checkpoint 2 later - it would delay the checkpoint past the Module 7 evidence.
+
+**Evidence.** Syllabus timetable (2026-12-11); Module 6, 7, 8 course placements; `00-index`; `00-assessment-and-operations.md`; D32.
+
+**Revisit when** the project build is too short, or when the framework session moves.
+
+<a id="d34"></a>
+### D34 - Module 6 opens with a role jigsaw; every video carries notes and two questions
+
+**Status:** accepted for WS 2026/27, first run 2026-12-11.
+
+**Context.** Module 6 has the widest gap between what the room knows and what the module teaches: fieldbuses are vocabulary-heavy, and a briefing reads to this cohort as the lecture they asked for and did not get ([D28](#d28)). The module also carries three videos (Modbus, RS-485, EtherCAT), and [D30](#d30) already established that a video without a question is entertainment. [D26](#d26) and [D27](#d27) say the goal and the question lead, not the explanation.
+
+**Decision.** Module 6 opens with a **20-35 minute jigsaw**, not a briefing. Task Pods split into **Role A**, an automated coffee-roasting startup (four months of runway, three engineers, BOM cost, ESP32 and Linux tooling, cloud integration) and **Role B**, Brinkmann Maschinenbau (a €1.5M line, 16 servo axes, 20-year parts, EMC in a welding hall, liability). Each role picks one protocol for each of two jobs - telemetry, and a safety/motion job - and then attacks the other role's choice across the table on cost, tooling, hiring, noise, jitter and determinism. The debrief **fills the protocol map as hypotheses**: `?` in every cell the pair cannot verify. The tasks that follow close those cells, and the filled map sits at the end of Appendix A, so the guesses remain guesses until they are tested. Every video in the module carries a note-taking instruction and **two** comprehension questions, and may be watched together or alone with headphones and auto-subtitles - except the probe video, which is an individual watch. The RS-485 video is the maker-to-industrial break (Andreas Spiess #502) and sits **inside the probe stretcher**, not in Task 4: it is optional self-study, never a class screening. The stretcher has a **hardware-free half** - watch it, answer the two questions, write down the register map and units you would need - so a student without the probe can still take it; the full half keeps the headphones-first rule before the supply goes on, and the video is about one sensor family, not a Modbus tutorial. EtherCAT uses the ETG's own 2D animation and is reframed against a shift register (SPI/I2C) on one side and RS-485 polling and TCP sockets on the other. A **hardware stretcher** hands the class's 7-in-one Modbus soil probe - the sensor family from that video - to one pod that finishes early: wire it, find the register map in the datasheet, publish seven topics, and test one number against physics.
+
+**Why.** The protocol choice is an economic and organizational decision before it is a technical one, and a role the student did not pick makes that visible: the startup's answer and the incumbent's answer are both defensible and incompatible. Hypotheses beat a pre-filled table because the map then records what the room actually believes at the start, which is the only baseline the rest of the module can move. Reframing EtherCAT as a shift register attaches the one new idea to a bus the class has already wired, and the socket contrast attaches it to the thing they use every day. The role pair also gives the room the entrepreneurial-versus-incumbent tension in a form it can argue, rather than a paragraph it can skim.
+
+**Consequences.** No instructor talk before the first decision; the instructor's job in the first half hour is to seed the roles and keep the attacks concrete. The map is evidence of the reasoning, not an answer key. The jigsaw timings appear as ranges in the module (5-10, 10-15, 5-10 minutes) - the one deliberate exception to the rule against time estimates in modules, because a jigsaw without a clock does not run. EtherCAT drops from a narrated multi-step explanation to one animation plus one capture; the RealPars version stays as an alternative source, not a task. The soil probe exists once, so it is a stretcher for a pod that finishes early, never a pod exercise - and it must be pre-flighted with its printed register map before it is handed out.
+
+**Alternatives rejected.** Keep the briefing - the room reads it as the lecture it did not ask for. Pre-fill the table and let students check it - removes the discovery and the honest baseline. Screen the videos without questions - [D30](#d30) already rejected passive screening. Four roles (cloud, firmware, safety, procurement) - more setup than a 20-35 minute move can carry.
+
+**Evidence.** Module 6 (2026-12-11); the videos table and the story canon in the [resource bank](../modules/Z-resources-bank.md); [D26](#d26), [D27](#d27), [D30](#d30). Video links and resource URLs re-verified 2026-12-11.
+
+**Revisit when** the jigsaw overruns the first slot, or a cohort arrives already fluent in fieldbuses.
+
+<a id="d35"></a>
+### D35 - Overlay paths are measured, not assumed; no demo depends on a direct same-NAT link
+
+**Status:** accepted for WS 2026/27, measured 2026-12-11.
+
+**Context.** An SSH session between two class machines on the same campus felt like a modem, and the reflex explanation was CGNAT. Measurement showed something else: both hosts leave through the **same university NAT** (`.168` and `.169`), so Nebula's "direct" path is a hairpin through that NAT, losing about 40 % of the UDP at every packet size while the campus underlay itself delivers full-size 1500-byte probes with 0 % loss. TCP stalled completely (connected, `cwnd` 1.2 KB, zero bytes), and the path to the relay host was clean (0 % loss, 14.3 ms, mdev 0.37) - although no relay was configured for this host at all. A repeat hours later, same config, gave **0 % loss for sparse pings** and a 30 ms minimum RTT, yet a sustained `iperf3` flow still collapsed after two seconds with 359 retransmits and then moved nothing - so the impairment is **rate-dependent and intermittent**, and a ping is not the test. A third run with `relay: [10.100.0.1]` configured (confirmed `(relayed)` in the log) fixed the sparse loss and left the bulk stall unchanged, so the hairpin is not the whole cause; the open candidates are Wi-Fi power save on the laptop (`Power save: on`, and `rx_dropped` in six figures) and UDP policing on the campus, with a plain internet transfer from the same laptop sustaining 33 Mbit/s down and 23 Mbit/s up as the control. Eduroam also refuses inbound TCP to a client, so a direct underlay connection is not available either. The full table is in [`nebula-path-notes.md`](./nebula-path-notes.md).
+
+**Decision.** (1) No class exercise, demo or assessment step depends on a **direct peer link between two clients behind the same NAT**; the pod router, a relay that is actually configured and advertised, or a host with a real address is the supported path, and `ssh -J` through `ulno-framework` is the documented workaround for bulk work. (2) When a link feels slow, the diagnosis order is **loss, then RTT, then MTU, then bandwidth** - measured with a sustained stream and `iperf3 -t 10`, never with a single `ping`. (3) The measurements and reproduction commands are kept in the path note so the next run does not re-litigate it, **including what is already ruled out**: MTU, bandwidth, Wi-Fi power save, and the hairpin as the sole cause.
+
+**Why.** The overlay delivers reachability, not quality. A path that answers the handshake and moves no data costs an afternoon to diagnose if nobody knows that "connected" is not the same as "working". Naming the hairpin as the failure also explains the counter-intuitive part the class keeps asking about: the *longer* relay path is the *faster* one, because 40 % loss makes TCP a dead link while 28 ms with no loss is fine.
+
+**Consequences.** Class demos that need reliable laptop-to-laptop transfer go through the router or the relay; pods that measure "the overlay is slow" are asked for loss before bandwidth. It is not an MTU finding: the tunnel MTU is 1300 on both ends, and the size sweep shows a flat 40 % at 56 and at 1272 bytes, so an MTU theory has to show a cliff before it is accepted. The same probe sequence still belongs in the Module 3 troubleshooting material for other paths (PPPoE 1492, home DS-Lite).
+
+**Alternatives rejected.** Blame CGNAT and stop - it names a class of networks, not the fault. Lower the tunnel MTU to "fix" it - the sweep shows no size dependence, so that is a placebo. Force every peer through the relay by default - it adds a hop to paths that are fine (a wired pod LAN). Buy a second public address - valid in principle, out of scope for a class.
+
+**Evidence.** [`nebula-path-notes.md`](./nebula-path-notes.md) (measured 2026-12-11, ge75 wired ↔ zbook on eduroam, vps as reference); Module 3; [D22](#d22).
+
+**Revisit when** the class gets a second public address, when the pod routers move to a network without a shared NAT, or when zbook and ge75 are ever wired on the same LAN.
+
+<a id="d36"></a>
+### D36 - Module 7 is a framework session; the device studio moves to a coding session
+
+**Status:** accepted for WS 2026/27, first run 2026-12-14.
+
+**Context.** Module 6 ran an hour short and its discussion was judged too short, while the cohort's own questions kept returning to *why a framework at all*. The Tartu version of this session had the right shape: students write down what they want, then meet the frameworks, then check their own list off. The old Module 7 mixed that motivation into a fleet show, an ecosystem map, a device studio and an OTA, so the motivation was never more than a briefing paragraph, and the device studio depended on board support (StickS3, Nano C6) that did not exist yet.
+
+**Decision.** The P slot of Dec 14 is a framework session: **Task 1** demands written alone, merged in the pod, voted into a numbered list of twelve; **Task 2** the IoTempower quickstart on one board per pod, **in parallel** with ESPHome, Tasmota and MicroPython run by the other pod members, each from its own quickstart, with the instructor circulating (OTA on the fleet, internals on request, history at the board); **Task 3** the twelve demands as rows of a matrix with evidence; **Task 4** three unmet demands plus the framework the pod would bet on. Checkpoint 2 keeps the start of BS1 and the project kickoff keeps BS2, which is why the framework work is six school hours rather than eight. **The device studio is not part of this day**: writing firmware for the StickS3 and the Nano C6 moves to a later coding session. The M5StickC Plus is the fallback board, and the S3 support being added for this run is a bonus, never a prerequisite.
+
+**Why.** A framework is an answer to a demand, and a demand is only convincing when the student wrote it. The parallel split is the cheap part of the Tartu design that the old module threw away: one board and one hour can still teach three tools if the pod divides the work, and the report back is where the comparison happens. Separating the coding session also stops the day from depending on board support that was finished the night before.
+
+**Consequences.** The matrix and the gap list are the evidence; the fleet study and the command appendix stay as reading. The kickoff starts from the gap list, so teams arrive with a requirement list instead of a story alone. If the quickstart overruns, the matrix shrinks to the pods' own frameworks - the gap list is never cut. Board strings are announced by the instructor, not guessed; a wrong string is a compile error, not a teaching moment.
+
+**Alternatives rejected.** Keep the old four-task module - the motivation stays a paragraph and the studio depends on unready support. Two separate days - there is no second day in the timetable. Let every pod run the quickstart and read the other frameworks - halves the comparison for the same hour. Pre-install everything - removes the one step students must be able to repeat.
+
+**Evidence.** [Module 7](../modules/07-fleet-management-and-iotempower.md); [`module7-session.md`](./module7-session.md); the Tartu source session (the `101 IoTempower` slides in the class-design workspace, and [`unitartu-IoT-intro-15d`](../../unitartu-IoT-intro-15d/modules/06-iot-systems.md) for the written version); [D32](#d32) for the tool-agnostic assessment.
+
+**Revisit when** the S3 and C6 support is solid enough to fold the coding session back in, or when the cohort arrives with framework experience.
 
 ## 3. Deliberately rejected or retired
 
@@ -1063,6 +1170,7 @@ can close the question, not who is currently doing the work.
 | **Prüfungsform for the next offering**: should the class move from Hausarbeit to Projektarbeit? | The class is project-based, so Projektarbeit fits the workflow better. The current form works and the portfolio converts easily, so this is not urgent. | Hausarbeit; recommend Projektarbeit for a future offering; confirm with the Prüfungsausschuss. | Module coordinator / Prüfungsausschuss |
 | **Handbook depth for line codes and spread spectrum**: is "name and place" enough? | The chosen form is a Hausarbeit, not a separate oral examination; the report argumentation can carry reference depth. If the form ever changes to a Klausur or mündliche Prüfung, this becomes a real gap. | Reference depth; no coding-theory arithmetic. | Module coordinator |
 | **Optiplex cluster**: which OS, how many Node-RED instances, how is it added to Nebula, who powers it? | It is the intended home for the "own Node-RED" path and for browser-only students; without it, Module 4 falls back to laptops and the class host. | Keep as is: laptops and the class host are the fallback; the cluster is optional, not a dependency. | Instructor + IT |
+| **Per-pod C++ build container on the cluster?** | It would give every student a Linux toolchain without a local compiler, but 15 more containers with shells, firewall rules, and bursty C++ builds would contend on the shared Optiplexes. | No: the rootless local capture (2026-12-10) covers the Module 6 demo; revisit only with a dedicated build host. | Instructor |
 | **Chat and sharing**: is Discord the official channel, or only peer sharing? | Modules ask pods to post a shared artefact; if the channel is not official, the evidence must still be reachable in the portfolio. | LMS for official communication; Discord for peer sharing. | Instructor |
 | **MicroPython IoTknit port**: does it land, and does it replace the Mosquitto-only router story? | It would make the router a first-class node and change Module 2/7; until then it is "planned, not supported". | **Closed 2026-11-23:** IoTknit is retired from the class; the router runs `umqtt.simple` ([D24](#d24)). | — |
 | **EtherCAT guest slot**: who comes, when, and does the test device need a safety briefing? | The guest is the strongest part of Module 6, but it is not a dependency. | Optional slot; video + discussion if nobody comes. | Instructor |
@@ -1215,3 +1323,8 @@ For a re-creator with access to the instructor's workspace:
 | 2026-12-02 | D31 added after the Module 5 dry run: the hands-on half ships four prepared PlatformIO projects (`modules/module5-lab/`), students change `secrets.h` and flash; one uv + PlatformIO install per pod runs during the lecture; M5StickS3 built as `esp32-s3-devkitc-1` on the pinned `espressif32@6.12.0`; the board has no user LED (charge LED is on the PMIC), the screen is the output, M5StickC Plus is the backup. Four sketches compiled on a clean toolchain. | Ulno + agent |
 | 2026-11-25 | Module 4 restructured to the instructor's final shape: **four core tasks, no stretchers, no pre-work** — (1) an HTTP endpoint in Node-RED fed by `curl` and then Python, with the "who had to know whom" question as the pivot; (2) the MQTT deep dive — tree without a `pod<NN>` prefix (each pod owns its broker, so the prefix confused more than it taught), QoS 0/1/2, retain, the will, and a closing security question; (3) a little CoAP, laptop-to-laptop first and then through one UDP forward; (4) **the bridges, at least three, one in reverse**, as the centerpiece of the day. The day is explicitly framed as experimental, with under-specified steps and a standing invitation to log what breaks. The topic-prefix discussion survives as a one-line design question in Task 2. | Ulno + agent |
 | 2026-11-25 | Vocabulary fixed in Module 4: **`door` keeps its Module 2 meaning** — a deliberate opening in NAT or firewall (Round 7, "One door") — and is no longer used for protocols or for task options. MQTT, CoAP, a webhook and a bot are **interfaces**, a port forward is a **way in**, and a task option is just an option. The CoAP reference lab went from "two doors" to "two interfaces". | Ulno + agent |
+| 2026-12-05 | D32 added: fleet capability is assessed tool-agnostically; Module 7 becomes a fleet demo, ecosystem map, device studio, and one OTA. Syllabus goal 8, must-have 6, and the rubric lose the brand; IoTempower stays the demo and one option. Tasmota v16.0.0 (ESP32-C6 binary, Berry), ESPHome, Home Assistant, openHAB, and FHEM mapped with licenses in the resource bank; the licenses and Tasmota development state were checked on 2026-12-05. | Ulno + agent |
+| 2026-12-11 | D33 added: the project kickoff moves from the end of Module 6 to Dec 14 after Module 7 and Checkpoint 2; Dec 11 is Module 6 both slots; the build starts in the remaining BS time or on Dec 15. Syllabus timetable, Module 6/7/8 course placements, module index, and the assessment checklist updated. | Ulno + agent |
+| 2026-12-11 | D34 added: Module 6 drops the briefing for a startup-versus-machine-builder jigsaw whose debrief fills the protocol map as hypotheses; every video in the module carries a note-taking instruction and two questions; EtherCAT is reframed against shift registers and sockets and uses the ETG's 2D animation. All Module 6 links re-verified, three broken ones fixed (ICSNPP `tests/traces` path, Wireshark EtherCAT page, Modbus spec index), and the story canon gained Röstwerk Gütersloh. | Ulno + agent |
+| 2026-12-11 | D35 added: measured overlay path between two campus clients behind the same NAT - 40 % loss at every packet size, TCP stalls completely, relay clean; no class demo depends on a direct same-NAT link, and **loss comes before RTT, MTU and bandwidth** in the diagnosis order. Numbers and reproduction commands in [`nebula-path-notes.md`](./nebula-path-notes.md). | Ulno + agent |
+| 2026-12-12 | D36 added: Module 7 becomes a framework session (demands, parallel quickstart, matrix, gap list) and the device studio moves to a later coding session; Checkpoint 2 and the kickoff keep their slots. New [`module7-session.md`](./module7-session.md); module, index, syllabus and README updated. | Ulno + agent |

@@ -9,3 +9,4 @@ Die Dateinummer entspricht der Modulnummer. Die Pre-Study steht als Modul 0 in `
 - [Modul 3](ref03.md) – Nebula und MQTT über das Overlay
 - [Modul 4](ref04.md) – MQTT, CoAP und Node-RED-Bridges
 - [Modul 5](ref05.md) – Empfang und Latenz bei ESP-NOW und MQTT
+- [Modul 7](ref07.md) – ESPHome-Quickstart und Flottenüberwachung

@@ -7,3 +7,11 @@ __pycache__/
 *.key
 *.pem
 node_modules/
+
+# Modul 7
+secrets.yaml
+.esphome/
+system.conf
+key.txt
+.pio/
+.device-builder*

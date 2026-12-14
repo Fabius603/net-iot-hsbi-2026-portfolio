@@ -127,7 +127,7 @@ No `uv`? [Install it first](#python-environment-with-uv-optional). Python 3.14 i
 ## 🎥 Pre-Class Videos by Module
 
 > [!NOTE]
-> **Videos are external and temporary.** YouTube links get renamed, region-locked, or taken down without notice, so an entry that worked when this table was written may already be gone. Each row carries the date it was last verified (see the *Checked* column). The **guiding question**, not the exact video, is the part that matters: if a link is dead, search for the topic yourself and post a working replacement in the class channel. The written pointers and LLM prompts inside the modules are the authoritative path - a video is only ever a second opinion. Rows checked on 2026-12-01 carry two questions on purpose: answer them in `## Study log`, or the video was entertainment.
+> **Videos are external and temporary.** YouTube links get renamed, region-locked, or taken down without notice, so an entry that worked when this table was written may already be gone. Each row carries the date it was last verified (see the *Checked* column). The **guiding question**, not the exact video, is the part that matters: if a link is dead, search for the topic yourself and post a working replacement in the class channel. The written pointers and LLM prompts inside the modules are the authoritative path - a video is only ever a second opinion. Rows checked on or after 2026-12-01 carry two questions on purpose: answer them in `## Study log`, or the video was entertainment.
 
 | Module | Topic | Video | Guiding Question | Checked |
 |---|---|---|---|---|
@@ -140,7 +140,9 @@ No `uv`? [Install it first](#python-environment-with-uv-optional). Python 3.14 i
 | 5 | ESP32 Deep Sleep Modes | [ESP32 Deep Sleep Tutorial for Low Power Projects](https://www.youtube.com/watch?v=y1R2y8dCsIg) | What sleep mode achieves 6-month battery life on your ESP-NOW soil sensor? | 2026-11-02 |
 | 5 | IoT Power Optimization | [Power Management in IoT: Battery Life & Energy Harvesting](https://www.youtube.com/watch?v=a7PTizUNfsI) | Why is frequency scaling often unused in IoT? What’s cheaper instead? | 2026-11-02 |
 | 6 (optional) | OPC-UA for Beginners | [The ABCs of OPC UA (RealPars)](https://www.youtube.com/watch?v=_rQHcKwvRJw) | How is an OPC-UA node different from a Modbus register? | 2026-11-02 |
-| 6 (optional) | Modbus for Beginners | [What is Modbus and How does it Work? (RealPars)](https://www.youtube.com/watch?v=txi2p5_OjKU) | What happens when 100 Modbus devices share a single RS-485 line? | 2026-11-02 |
+| 6 | Modbus, screened in the slot | [What is Modbus and How does it Work? (RealPars)](https://www.youtube.com/watch?v=txi2p5_OjKU) | What travels on the wire that the video never draws? · Who decides the meaning of a bit - the device or the reader? | 2026-12-11 |
+| 6 | RS-485, the maker-to-industrial break | [(502) Soil Moisture Sensors and RS485 Modbus on ESP32 (Andreas Spiess)](https://www.youtube.com/watch?v=tDR09WTAcpA) | He moves from bad sensors to an addressable bus with a long cable. Which problems does RS-485 fix, and which ones does it leave alone? · Where does his build switch from Modbus registers to MQTT, and which two things did the datasheet have to supply? | 2026-12-11 |
+| 6 | EtherCAT functional principle | [EtherCAT Functional Principle (2D) (Beckhoff / ETG)](https://www.youtube.com/watch?v=z2OagcHG-UU) | How does one frame update many slaves without stopping at any of them? · What does the working counter prove, and what does a counter that never changes tell you? | 2026-12-11 |
 | 7 | Raspberry Pi Gateway | [Raspberry Pi IoT Server: InfluxDB, MQTT, Grafana, Node-RED & Docker](https://www.youtube.com/watch?v=_DO2wHI6JWQ) | What job does the gateway perform that neither the sensor nor the cloud can do alone? | 2026-11-02 |
 | 3 | Overlay: how it works (Tailscale) | [How Tailscale Actually Works](https://www.youtube.com/watch?v=b2Im4vGpXn8) | Which part is the control plane, which is the data plane? · When hole punching fails, where does the packet go - and who can read it there? | 2026-12-01 |
 | 3 | Overlay: the basics (NetBird) | [What is an Overlay Network?](https://www.youtube.com/watch?v=PNMnqoiF0ck) | What does the overlay add that the physical network lacks? · Why does it need a coordination service at all? | 2026-12-01 |
@@ -416,6 +418,14 @@ The full list, including the legacy protocols the module handbook names. The lab
 
 Every one of these is a TCP/IP **Application**-layer protocol; the transport column shows what it sits on. "Application layer" says nothing about whether it is encrypted.
 
+### 📌 Fieldbuses in modern robot stacks
+
+Where a fieldbus meets the world this class lives in: a real-time bus on one side, Linux and middleware on the other. Both are open enough to read, and both show the same seam Module 6 draws between the bus and the thing that publishes.
+
+- [ethercat_driver_ros2](https://github.com/ICube-Robotics/ethercat_driver_ros2) - a `ros2_control` hardware interface over the IgH EtherCAT master (CiA 402 drives). The [workshop tutorial](https://icube-robotics.github.io/ecat_ros2_workshop/tutorials/ethercat_tutorial) walks a SCARA from YAML to a running drive. Read it for one thing: which layer owns the cycle time.
+- [ODrive - CAN protocol](https://docs.odriverobotics.com/v/latest/manual/can-protocol.html) - a hobby-to-industrial motor controller that speaks CAN with a fixed 8-byte frame and a node id in the arbitration field. The cheapest way to see why a servo bus is *not* a socket.
+- Both listings verified 2026-12-11.
+
 <a id="mqtt-command-cheat-sheet"></a>
 ### 📌 MQTT Command Cheat Sheet
 | Command                      | Example                                      | Purpose                                  |
@@ -448,6 +458,27 @@ Every one of these is a TCP/IP **Application**-layer protocol; the transport col
 | Discrete Inputs            | 0x1000–0x1FFF    | Door sensors           |
 | Holding Registers           | 0x2000–0x2FFF    | Temperature x10       |
 | Input Registers             | 0x3000–0x3FFF    | Analog sensor readings  |
+
+<a id="ecosystem-map"></a>
+### 📌 Ecosystem map: firmware, hubs, and code (verified 2026-12-05)
+
+Firmware frameworks, hubs, and code are different layers, not competitors. A node can run IoTempower, ESPHome, or Tasmota and still publish to the same Mosquitto broker; Home Assistant, openHAB, or FHEM can sit above it. The fleet discipline - identity, declarative config, OTA, rollback, drift - is the same in all of them.
+
+| Tool | Layer | License | What it generates or gives you | Use it when |
+|---|---|---|---|---|
+| [IoTempower](https://github.com/iotempire/iotempower) | firmware framework + fleet | MIT | Generates the PlatformIO runtime and the device wiring from `setup.cpp`; one `deploy` for serial or OTA | custom nodes, a Linux host, a fleet of your own definitions |
+| [ESPHome](https://esphome.io/) | firmware framework (YAML) | GPLv3 for the C++ runtime, MIT for the Python tooling | Compiles firmware from YAML; native Home Assistant API; OTA | declarative nodes, a Home Assistant home |
+| [Tasmota](https://tasmota.github.io/docs/) | flash-and-configure firmware | GPLv3 | A fixed firmware configured by web UI, MQTT, rules, or the Berry interpreter; OTA | make a device smart without writing firmware |
+| [Home Assistant](https://www.home-assistant.io/) | hub, UI, automation | Apache-2.0 | MQTT discovery, entities, dashboards, automations | integrate and automate; not firmware |
+| [openHAB](https://www.openhab.org/) | hub, UI, automation | EPL-2.0 | A Java-based hub with bindings and rules | the enterprise/Java alternative to Home Assistant |
+| [FHEM](https://fhem.de/) | hub, automation | GPL | A long-running Perl-based home server | older German installations |
+| [Arduino / PlatformIO](https://platformio.org/) | code | - | You write the firmware; maximum control | custom boards (for example the ESP32-C6), LLM-generated code |
+
+- **Tasmota v16.0.0** (2026-10-16) ships an ESP32-C6 binary (`tasmota32c6.bin`) and Berry in every `tasmota32` build. A M5StickS3 is not a plug-and-play Tasmota target: the display and the PMIC are not supported. Use a Sonoff plug or a plain ESP32 for a Tasmota demo. Tasmota is a separate firmware, not an IoTempower flash target; it is here as a contrast, not an integration.
+- **ESPHome** supports the ESP32-S3 and the ESP32-C6 through the ESP-IDF path; verify the board before you promise it in class. The M5Stick display and PMIC need extra configuration.
+- **Home Assistant is a hub, not firmware.** It consumes MQTT topics; it does not replace the node's firmware. Node-RED is the integration and automation extension when the HA UI is not enough.
+- **IoTempower has rudimentary Home Assistant plug-and-play.** Its MQTT topics can be discovered by Home Assistant; check the current IoTempower documentation before you promise a setup.
+- **The overlay is what makes a home lab reachable.** A Nebula client on the home host or the pod router gives the campus a path without a port forward - the Module 3 argument applied at home.
 
 <a id="software--library-landmarks"></a>
 ## 📚 Software & Library Landmarks
@@ -553,6 +584,7 @@ The module stories share a small cast of named (fictional) organizations and peo
 | 4, 8 | **Frachtflow** - logistics startup / warehouse | **Nils Bergmann** (lead developer), **Rosa Klein** (operations) | Gütersloh |
 | 5, 8 | **Klimapark GmbH** - greenhouse / urban-farming startup | **Dr. Elif Kaya** (agronomist), **Tobias Kern** (operations) | Gütersloh |
 | 6 | **Brinkmann Maschinenbau GmbH** - special-purpose machines | **Hendrik Brinkmann** (workshop lead), **Sofia Roth** (automation engineer) | Bielefeld / Gütersloh |
+| 6 | **Röstwerk Gütersloh** - automated coffee-roasting micro-factory (startup) | **Meike Brandt** (hardware and firmware) | Gütersloh |
 | 1 | **Cirrus Cloud Systems** - the vendor pitching a cloud-only stack | n/a | n/a |
 
 > Cross-course consistency: Wittkamp, Frachtflow, and the local-first theme also appear in the Databases and Sensors/Actuators courses. Reuse the names, but keep each course's story self-contained.

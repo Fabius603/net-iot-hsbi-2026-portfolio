@@ -1,150 +1,149 @@
-# Module 7 – Fleet Management & the Pod as a System
+# Module 7 – IoT Frameworks: Demands, Devices, and the Quickstart
 
 [← Back to Module 6](./06-industrial-protocols-and-bridging.md) | [Quick module index](./00-index.md) | [Next: Module 8 →](./08-final-project-studio.md)
 
-**Course placement:** Mon 2026-12-14, the 08:30–11:30 P slot. Today your pod becomes a small system: a Python service that survives its host, one node declared and updated over the air, and the fleet argument from a demonstration. **The Raspberry Pis are handed out in the project, not today** - first you have to feel why you want one.
+**Mon 2026-12-14.** The P slot: write twelve demands, then run the quickstart. Checkpoint 2 (a short lane where each pod shows its Module 4–7 evidence) opens BS1; the comparison matrix fills the rest of BS1. BS2 is the project kickoff, which starts from the gap list in Task 4.
 
 ## 🎯 Learning Goals
 
-1. Inventory a pod's system: what runs where, and what is desired versus observed.
-2. Give a service a home - identity, restart, a known address, a health signal - and name what a laptop cannot provide.
-3. Declare one node and deploy one change over the air; explain what the framework generated.
-4. Diagnose drift and recovery from the broker, the logs and the inventory.
+1. Derive demands from a fleet case and put a reference next to each.
+2. Run your own board through a framework quickstart: system, node, serial flash, one OTA.
+3. Compare frameworks - and an AI agent alone - against the same demands, with evidence.
+4. Name the gaps your project has to close.
 
 ## 📖 The Challenge - Thirty Nodes and One Ladder
 
-**Stadtwerke Gütersloh** has a successful pilot: one M5Stack node in one substation, publishing temperature and pressure to a local broker. Network operations lead **Petra Sommer** now wants thirty nodes across the city. The pilot firmware has the Wi-Fi password, the broker IP and the topic string hard-coded; every change means a ladder, a USB cable and a technician in a basement.
+**Stadtwerke Gütersloh** runs one M5Stack node in one substation, publishing temperature and pressure. Network operations lead **Petra Sommer** wants thirty nodes across four districts before the heating season, plus a monthly report for the city council. The council approved the hardware and refused a subscription.
 
-Field engineer **Malik Yilmaz** found the first crack: the inventory has thirty rows, but only twenty-eight names answer on the broker. Two nodes were cloned from the same image and publish under the same name; one still reports the old threshold. Petra's question is operational: *"How do I change a threshold on thirty devices without visiting thirty basements - and how do I know which one did not get it?"*
+The pilot firmware has the Wi-Fi password, the broker IP and the topic hard-coded. Every change means a ladder, a USB cable and a technician who is booked for forty minutes; the basement keys come from another department, and one district is a protected building where nothing may be drilled. One district still reads its energy data from a 1998 Modbus meter, another from a vendor gateway, and city IT forbids cloud endpoints in the substations while the vendor's dashboard is cloud-only.
 
-**Done when you can show:** an inventory with desired and observed state · one of your services running under a restarting supervisor with a health topic · one node declared and one change deployed over the air, with post-reboot proof · a diagnosis note that names the layer and the rule.
+Field engineer **Malik Yilmaz** found the first crack: twenty-eight of thirty names answer. Two nodes were cloned from the same image and publish under the same name, and when a spare replaced a dead node it kept the dead node's name. Then a node that had been offline for a week came back with the old threshold, and nobody noticed - the broker had a message and the dashboard had a number. The contractor who installed the pilot still knows the Wi-Fi password. The technician who would fix all of this retires in spring, and the council wants to know which firmware produced October's report.
 
-**Constraints.** Pod router with the Module 2 broker. One class node for the deployment. Everything else in Python on your own machine. No cloud. **`system.conf` holds the Wi-Fi password: keep it out of Git and redact it in screenshots.**
+*"How do I change a threshold on thirty devices without visiting thirty basements - how do I know which one did not get it - and how do I prove all of it in April?"*
 
-## 🧭 How it runs
+**To be continued.** The night shift wants an alarm on the phone, the council a live map in the foyer, the auditor five years of history - wishes nobody has costed yet. And this is one case of several: your pod may take a seed from an earlier module - the greenhouse from Module 5, the warehouse on the overlay from Modules 3 and 4, the meter that speaks 1979 from Module 6, Lumenwerk's exhibition - or invent its own stakeholder. Task 1 starts with that choice.
 
-Pod check-in: one artefact from Module 6. Rotate roles: driver, deployment terminal, inventory. Every task: **do** → **one source** → **one discussion**.
+## Overview
 
 | # | Task | You produce | Discuss |
 |---|---|---|---|
-| 1 | **The pod as a system** | Inventory + a service that restarts | "What does a laptop not provide?" |
-| 2 | **Declare one node** | `system.conf`, `node.conf`, `setup.cpp`; USB flash | "What did you declare, and what was generated?" |
-| 3 | **One change over the air** | OTA log + post-reboot proof | "What did OTA require?" |
-| 4 | **Fleet drill** | Diagnosis note + the project's canary plan | "What would you have missed?" |
-| ◇ | **Roll back** | Two deploy logs and the before/after behavior | "What did it cost?" |
+| 1 | Write the demands | Twelve numbered demands, each with an example | What does it give you, what would it take, and what if it is missing? |
+| 2 | Quickstart, in parallel | One node on IoTempower, and ESPHome/Tasmota/MicroPython on the pod's other boards - 90 minutes | What did it write for you? |
+| 3 | Judge the frameworks | The matrix, with the agent column | Which layer are you buying? |
+| 4 | Your gap list | Three demands nothing here meets | What will you write yourself? |
+| ◇ | Home lab | Home Assistant, Node-RED, overlay path | Where does the overlay earn its place? |
 
-The order is a suggestion. If the board string is wrong, stop and ask. If no node is free, pair with a pod that has one - the diagnosis still works.
+Every pod member flashes a board. Task 3 opens while Task 2 runs.
 
-## The Clinic
+### ★ Task 1 - Write the demands
 
-### ★ Task 1 - The pod as a system
+1. **Read, refine, mark, 20-30 min.** Read the default case, or take a seed from an earlier module, or invent a stakeholder. Keep one named person and one deadline, and add one wish nobody has costed. Then mark every sentence that would be hard to implement at scale and write the reason next to it: money, time, people, or something you do not know how to do.
 
-- Draw what runs where: router and broker, your services, Node-RED, the nodes.
-- Now mark two things separately: what you can watch working right now, and what your plan says should be running. The first is the **observed** state; the second is the **desired** state.
-- Run your Module 4 integrator or bridge on purpose; watch the stream on `mosquitto_sub`.
-- Now break the host: suspend the laptop, close the lid, drop Wi-Fi. What does the broker show (last will, retained value)? What does the dashboard show? What did your inventory claim?
-- Restart it the way your OS offers - systemd, launchd, Task Scheduler, a supervisor - or pair with someone who has one. The requirement matters more than the tool.
-- Write the four things a service host must provide. You will hand that list to the project next week; it is the specification for the Pi.
+   Turn the highlights into ten demands. Mark must / should / nice - the nice ones are usually the wishes. Give each one a reference: a command, a tool, a protocol or a document you have used. Two models:
 
-**Source (verified 2026-11-30):** [systemd.service](https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html) - what a service unit actually declares: `Type`, `Restart`, `After`, `Wants`, and why "it runs in my terminal" is not a service.
+   | Demand | Reference |
+   |---|---|
+   | flash many boards without a cable | `deploy` over the air; ESPHome OTA |
+   | keep secrets out of git | `system.conf` outside the repository |
 
-**Discuss:** *"What does a laptop not provide?"*
+2. **Pod, 10-15 min.** Merge to eight (pick the 8 strongest). Keep the reason and the reference.
+4. **Class, 15-20 min.** Curate into the shared SciEbo document (or other mode that works in class): one section per pod, then a section "twelve demands" with the duplicates merged. Number them 1–12 and keep the numbers; they are the rows of the matrix. 
+5. **Sort, then name.** Put each demand into one pile: runs on the device, runs on a server, organisational. The instructor names the piles afterwards.
 
-### ★ Task 2 - Declare one node
+**Read next:** [IoTempower - architecture](https://github.com/iotempire/iotempower/blob/master/doc/architecture.rst) - which of your words the framework already has. Your instructor might be willing to talk a bit about IoTempower here.
 
-- Create the system folder; set Wi-Fi and broker in `system.conf` (`_gateway` is the router that gave you the default route).
-- Create the node folder; set the board string your instructor confirms. Do not guess it.
-- Declare the devices in `setup.cpp` - a name, a device type, its parameters.
-- `deploy serial`; watch compile → upload → reboot → Wi-Fi → first MQTT message.
-- Open `build/src/devices_generated.h` and find the drivers that came from your three lines.
+**Discuss:** *"Take your three strongest demands. For each: what does it give you, what would it take to build or buy - hours, money, skills you do not have yet - and what goes wrong if you leave it out?"*
 
-**Source (verified 2026-11-30):** [IoTempower - quickstart](https://github.com/iotempire/iotempower/blob/master/doc/quickstart.rst) - install, system template, first node, first flash.
+### ★ Task 2 - Quickstart, in parallel
 
-**Discuss:** *"What did you declare, and what did IoTempower generate?"*
+90 minutes, two 45-minute slots. Every member takes a board.
 
-### ★ Task 3 - One change over the air
+1. **Role Q - IoTempower**, on an M5StickC (Plus, Plus2 or S3) or any ESP32. Follow the quickstart and its first- and second-node tasks; [Appendix B](#-appendix-b---the-quickstart-mapped-to-the-class) maps them to the class. The template is a generic ESP32 with an LED and a button; the Sticks are what you get when you change `board=` and add the display line.
+2. **Other roles - one framework each** on another ESP32: **ESPHome** (YAML, then OTA), **Tasmota** (flash once, then web UI, MQTT, rules), **MicroPython** (`mpremote` plus `umqtt.simple`). Same target: one value out, one command in.
+3. **Pod report, 10 min.** One minute per role: what ran, and what the framework wrote that you would otherwise have written.
+4. **Start Task 3 now.** Open the matrix when your first value reaches the broker and fill rows as you work.
 
-- Unplug the USB cable; power the node elsewhere; confirm it still publishes.
-- Make one observable change (a second button, the temperature device, a debounce interval) and run `deploy`.
-- Prove it: node name, change, command, time, and the **first message after the reboot**. A returning command is not proof.
-- Write the topic contract next to it: `<node>/<device>` telemetry, `<node>/<device>/set` commands, one command that changes an output.
+The instructor circulates: OTA on the class fleet, internals opened on request, history at the board.
 
-**Source (verified 2026-11-30):** [IoTempower - deployment process](https://github.com/iotempire/iotempower/blob/master/doc/deployment-process.rst) - generation, PlatformIO, serial and OTA upload, and what the node needs to accept an update.
+**Read next:** [IoTempower - Quickstart](https://github.com/iotempire/iotempower/blob/master/doc/quickstart.rst).
 
-**Discuss:** *"What did OTA require, and who owns this topic?"*
+**Discuss:** *"What did the framework write that you would otherwise have written?"*
 
-### ★ Task 4 - Fleet drill
+### ★ Task 3 - Judge the frameworks
 
-The instructor runs the demonstration on two nodes: the change goes to one node first, and to the other only after it worked - that first node is the **canary**. One step is broken on purpose (a wrong board string, a node that is offline, a copied name). Do not touch anything - predict.
+Rows: demands 1–12. Columns: each framework your pod touched, plus a required column **AI agent alone (prompt per node)**. That column is the comparison this session is built around: one prompt per node against a framework, judged on the same twelve demands. It answers what a framework adds on top of the prompt.
 
-- Before each step, write down what the deploy will report, what the broker will show, and what the inventory will claim.
-- After it: which layer failed, which evidence decided it, and which rule you would adopt.
-- Then plan the project: which node is the canary, who deploys, and what proves the change reached the fleet.
+1. Mark met / partly / no, and write the evidence: the command, the file, or the message on the broker. For the agent column, the evidence is what you would have to prompt and what you would have to check.
+2. Mark what you could not verify with `?`. An honest `?` beats a guess.
+3. Add the license (MIT, GPLv3, Apache-2.0, EPL-2.0) and one sentence on what changes if a company ships this.
+4. Three minutes per column in the room.
 
-**Source (verified 2026-11-30):** [IoTempower - architecture](https://github.com/iotempire/iotempower/blob/master/doc/architecture.rst) - system, node and device, and why the node folder rather than the flashed binary is the source of truth.
+**Read next:** the [ecosystem map](./Z-resources-bank.md#ecosystem-map) for tool, layer and license.
 
-**Discuss:** *"What would you have missed?"*
+**Discuss:** *"Which layer are you buying?"*
 
-### ◇ Stretch - Roll back
+### ★ Task 4 - Your gap list
 
-Deploy a visible change, verify it, revert the definition, deploy again. Capture both logs and the behavior before, during and after. What did the rollback cost in time, attention and risk?
+1. Three demands your project needs that no column meets, or meets only with work you would do yourself.
+2. The framework you would bet on, in one line.
+3. What you will write yourself, and what you will not.
 
-## 🤖 Ask an LLM - then verify
+The kickoff after this task starts from these three lines: [Module 8](./08-final-project-studio.md).
 
-- "Compare an IoTempower `setup.cpp` with a raw Arduino MQTT sketch. Which boilerplate is generated, which decisions remain?"
-- "Design a topic namespace for a 30-node municipal fleet with telemetry and commands. What breaks when two nodes share a name?"
-- "A node missed a rollout but is still publishing. What are the layers of failure, and in what order would you check them?"
+**Discuss:** *"What will you write yourself?"*
 
-Wrong or vague answers go into `## Study log`.
+### ◇ Stretch - Home lab
 
-## 🔁 Curiosities
+1. **Home Assistant:** add the MQTT integration, point it at the pod broker, and get your node's value in as an entity - discovery if it appears, manual YAML if not.
+2. **Node-RED:** one flow on that value - a threshold, a notification, or a command back to the node.
+3. **Read, do not install:** FHEM and openHAB - one paragraph each on what they are and why you would choose one.
+4. **Overlay, then one failure:** draw how you reach this home from campus (Nebula on the home host or the pod router, and the firewall rule); then restart the broker or HA, or pull the uplink. What comes back alone, and what does the dashboard show?
 
-No ritual. Note the odd bits - an old topic that survived a rename, an OTA that timed out on the wrong Wi-Fi, a board string that built but did not behave, a service that died with its terminal - and say them out loud at the break.
+**Read next:** [Home Assistant MQTT](https://www.home-assistant.io/integrations/mqtt/), [Node-RED](https://nodered.org/), [FHEM](https://fhem.de/), [openHAB](https://www.openhab.org/).
 
 ## ✅ Evidence
 
-One paragraph plus artefacts: the inventory with desired/observed · the service unit (or equivalent) and its health topic · the OTA log with post-reboot proof and the topic contract · the diagnosis note with its rule · the project's canary plan.
-
-## 📚 Resources
-
-One verified primary source per task, checked 2026-11-30.
-
-**Watch - two questions in your log.** [Teaching the IoTempower Way](https://video.iotempower.us) (talk). *While watching:* (1) Which parts does the framework generate, and which does the student still decide? (2) What would you have to write yourself in a raw PlatformIO project?
-
-- [systemd.service](https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html) - what a service unit declares (Task 1).
-- [IoTempower - quickstart](https://github.com/iotempire/iotempower/blob/master/doc/quickstart.rst) - template to first flash (Task 2).
-- [IoTempower - deployment process](https://github.com/iotempire/iotempower/blob/master/doc/deployment-process.rst) - generation, serial and OTA (Task 3).
-- [IoTempower - architecture](https://github.com/iotempire/iotempower/blob/master/doc/architecture.rst) - system, node, device (Task 4).
-- [IoTempower - FAQ](https://github.com/iotempire/iotempower/blob/master/doc/faq.rst) - known failure modes.
-- [IoTempower](https://github.com/iotempire/iotempower) · [iotempower.us](https://iotempower.us/) - the project and its teaching material.
+- The twelve demands with their examples, as they stand in the SciEbo document.
+- Your quickstart log: install, system, node, serial flash, one OTA, and one line on what the framework generated.
+- The matrix, including the agent column, with every `?` marked.
+- The three gaps and the framework you would bet on.
 
 ---
 
 ## 📎 Appendix A - the fleet study
 
-Read when a task makes you want it.
+**Desired state, observed state, drift.** Fleet management keeps a desired state for many devices, measures the observed state, and notices the gap. A node that missed an update drifts while it publishes.
 
-**Desired state, observed state, drift.** Fleet management is keeping a *desired state* for many devices, measuring the *observed state*, and noticing the difference. **Provisioning** is the first flash and the identity; **configuration** is what the node should do; **observed state** is what the broker and the node show; **drift** is the gap. A node that missed an update drifts even while it publishes. **Inventory** is how you answer *which node, where, doing what, running which definition?* without walking the building.
+**Layers, not competitors.** A firmware framework (IoTempower, ESPHome, Tasmota) decides how a node is configured and updated. A hub (Home Assistant, openHAB, FHEM) decides how the system is displayed and automated. Code is what you write when the framework does not fit. They compose on one broker.
 
-**What a host must provide.** A running service is not a service. It needs an **identity** (a name and address that do not change), a **supervisor** that restarts it (systemd, launchd, a container restart policy), a **log** someone can read, and a **health signal** (`$SYS` or an LWT topic) so the rest of the system can tell "quiet" from "dead". A laptop provides none of these reliably: it suspends, it roams, it leaves the room. That is the argument for the Pi in the project, not a preference.
+**What each tool generates.** IoTempower turns a `setup.cpp` declaration into a PlatformIO project with drivers and the MQTT runtime. ESPHome turns YAML into firmware. Tasmota ships a fixed firmware and configures it through the web UI, MQTT, rules or Berry. Arduino/PlatformIO is the blank file.
 
-**One framework, not the only one.** IoTempower sits on PlatformIO and replaces the Arduino IDE once there is more than one node; its job is to make the same declaration build every node. The point is the discipline, not the tool - a raw PlatformIO project does the same job with more work, and you should be able to say why you would choose either.
+**Rollout and OTA.** Canary limits the blast radius to one node, rolling updates a few at a time, all-at-once has no net. A deploy that returns only means the upload was attempted; the first message after the reboot is the proof. OTA needs an OTA-capable firmware from the first flash, reachability, stable power, and a matching board and identity.
 
-**Declarative does not mean no code.** `setup.cpp` describes **what is attached**, not the boilerplate that keeps Wi-Fi and MQTT alive. The generated runtime supplies reconnects, publishing and the `<node>/<device>` convention. `system.conf` holds the credentials, which is why it stays out of Git.
+**Recovery ladder, cheapest first.** Power, link and broker · the node name and the topic it actually publishes · redeploy the last known-good definition · USB and serial flash · factory reset or bootloader recovery.
 
-**Rollout patterns.** **Canary** limits the blast radius to one node; **rolling** updates a few at a time; **all-at-once** is fast with no safety net. A deployment command that returns only means the upload was attempted - **observed behavior is the proof**. A node that is offline during the rollout is not updated, no matter what the command printed.
+## 📎 Appendix B - the quickstart mapped to the class
 
-**What OTA requires.** A running OTA-capable firmware (from the first flash), reachability, stable power (a brownout mid-upload is how a node ends up half-updated), and a board and identity that match.
+**Board strings and what to observe.** The value is the node type under `lib/node_types/`.
 
-**The recovery ladder** - cheapest first: power, link and broker; the node name and the topic it actually publishes; re-deploy the last known-good definition; USB and `deploy serial`; factory reset or bootloader recovery - with the instructor.
+| Board | `board=` | Use for the example |
+|---|---|---|
+| M5StickC Plus / Plus2 | `m5stickc_plus` / `m5stickc_plus2` | `ONBOARDLED` 10, `BUTTON_HOME` 37; `m5stickc_display` |
+| M5StickC S3 | `m5sticks3` | no `ONBOARDLED`; `BUTTON_A` 11 and the display |
+| Nano C6 | `m5nanoc6` | `ONBOARDLED` 7, button 9; `rgb_onboard(rgb)` for the RGB LED |
+| generic ESP32 | `esp32dev` / `esp32minikit` | `ONBOARDLED` 2, any free GPIO for the button |
 
-**The namespace is the fleet's API.** First segment: node identity. Next: device. `/set`: command direction. A wildcard cannot repair an inconsistent name, and renaming is an API change.
+The quickstart's template assumes a generic ESP32 with an LED and a button. On boards without a plain LED, use the display or the RGB device; on every board, one observable output and one input are enough.
 
-**Reuse.** The same stack installs on [Termux](https://github.com/iotempire/iotempower/blob/master/doc/installation.rst), so an old Android phone can be a node host, and a Raspberry Pi 4 is a lab server. The class's sustainability angle is what you can keep alive, not what you buy.
+**Install and activate**
 
-## 📎 Appendix B - the commands
+```bash
+curl -L https://now.iotempower.us | bash -     # then open a new terminal
+iot                                            # prompt changes to IoT
+iot install --fix-serial                       # once, if deploy cannot open /dev/ttyACM*
+```
 
-**System and node templates**
+**System and node**
 
 ```bash
 cd ~/iot-systems
@@ -154,7 +153,7 @@ create_node_template pod<NN>-node1
 cd pod<NN>-node1
 ```
 
-`system.conf` (keep out of Git):
+`system.conf`, kept out of Git:
 
 ```text
 IOTEMPOWER_AP_NAME="pod<NN>"
@@ -162,38 +161,77 @@ IOTEMPOWER_AP_PASSWORD="<pod-wifi-password>"
 IOTEMPOWER_MQTT_HOST="_gateway"
 ```
 
-`node.conf` - the board string the instructor confirms:
+`_gateway` is the pod router, the broker from Module 2. If the broker runs on your laptop (`iot x mqtt_starter scanif`), put that IP here instead.
 
-```text
-board="m5stickc plus2"
-```
+`node.conf`: the board string from the table.
 
-`setup.cpp` - a declaration, not a driver:
+`setup.cpp` on a generic ESP32:
 
 ```cpp
 out(led, ONBOARDLED).inverted().off();
+button(btn, 4, "pressed", "released").debounce(10);   // 4 = any free GPIO on this board
+```
+
+`setup.cpp` on a StickC or S3:
+
+```cpp
 button(home, BUTTON_HOME, "pressed", "released").inverted().debounce(10);
 m5stickc_display(console, 2, 270);
 ```
 
-**Deploy and verify**
+**Flash once, then over the air**
 
 ```bash
-deploy serial          # first flash, in the node folder
-deploy                 # OTA, in the node folder
-deploy pod<NN>-node1   # one node, from the system folder
-```
-
-**Topic map and checks**
-
-```text
-pod07-sensor/home       pressed | released
-pod07-sensor/temp       23.4
-pod07-alarm/led         on | off
-pod07-alarm/led/set     on | off
+deploy serial      # cable in
+deploy             # no cable
 ```
 
 ```bash
 mosquitto_sub -h 192.168.14.1 -t 'pod<NN>-*/#' -v
-mosquitto_pub -h 192.168.14.1 -t 'pod<NN>-alarm/led/set' -m on
+mosquitto_pub -h 192.168.14.1 -t 'pod<NN>-node1/led/set' -m on
 ```
+
+**What it generated.** After the first compile, open `build/` and list what you did not write: the PlatformIO project, `devices_generated.h`, the MQTT runtime and reconnects. That list is one matrix column.
+
+**When it fails, in this order:** the IoT prompt · `/dev/ttyACM*` permissions · the board string · access-point name and password · the broker host · the first flash must be serial before OTA works.
+
+ESPHome, Tasmota and MicroPython have their own quickstarts; use those. The evidence is the same: the first message after the reboot.
+
+## 📎 Appendix C - optional: compare with an agent
+
+Only if your pod is ahead. Two ways to use an agent here, both compared against what you already ran.
+
+**Prompts for the matrix** (paste one, then verify the answer against your own evidence):
+
+```text
+Compare an IoTempower setup.cpp, an ESPHome YAML and a Tasmota template for
+<board>. What is generated, what is declared, what is code?
+
+Design a topic namespace for a 30-node municipal fleet with telemetry and
+commands. What breaks when two nodes share a name?
+
+A node missed a rollout but is still publishing. List the layers of failure, in
+the order you would check them.
+```
+
+**Extend your node** (keep the generated project):
+
+```text
+I am extending an IoTempower node at <path>, board <board string>.
+Keep the framework's generated project; do not rewrite it.
+
+Add <device> and have it publish to <node>/<device>. Declare it in setup.cpp in the
+style of the existing lines. Tell me the exact pins and the device type name from
+IoTempower's own device list, what the framework generates, and how to prove it on
+the broker after deploy.
+
+Do not invent a device type. If it does not exist in lib/node_types, say so.
+```
+
+**Check the answer:**
+
+- Can you name every pin and device type in the declaration?
+- Does the topic match `<node>/<device>`?
+- Change one constant, deploy, and watch the reboot.
+- Break one thing - wrong pin, wrong topic, unplugged device. What do the board and the broker show?
+- Write one line: what did the agent get wrong?

@@ -99,11 +99,12 @@
       it gives them the word; explanation follows the step. Sensors Module 7 is the worked example -
       wire and run the servo sweep before “pulse width”, watch the chatter before “hysteresis”.
       Audited Modules 5–9 on 2026-12-01 and fixed three places: Module 6 now reads a register in a
-      warm-up before the protocol map (and “holding register” lands after the read), Module 7 marks
+      first task before any protocol talk (and “holding register” lands after the read), Module 7 marks
       observed vs desired only after watching a service die with its host, and Module 8 writes the
-      demo list before calling each line a “requirement”. Module 8's briefing heading became *What
-      could break?* so “resilience” arrives in Task 3. Remaining risk at the next rewrite: task
-      titles (“The pod as a system”, “Fleet drill”) and the briefing sections of Modules 6 and 8.
+      demo list before calling each line a “requirement”. The old *What could break?* section in
+      Module 8 was deleted on 2026-12-12 - it duplicated the 3 A.M. story and Task 3, so “resilience”
+      now arrives in Task 3 directly. Remaining risk at the next rewrite:
+      task titles and the occasional narrative paragraph that explains before the step.
       Rule: [AGENTS.md](../../../AGENTS.md#writing-the-action-before-the-name).
 
 ## Module 2 - after the first run
@@ -162,6 +163,35 @@
       that a pod whose own laptop is not set up can still help another pod, and so the instructor has
       one rule instead of fifteen. If nobody ever used it, the justification is weaker than the record
       claims - say so in the record rather than keeping a rule for a scenario that did not happen.
+- [ ] **Give the generated client configs a `relay:` block.** `nebula-manager` writes clients without
+      one, so no relay is advertised for that host and a failed direct handshake has nowhere to go
+      (zbook, checked 2026-12-11). Add `relay: {am_relay: false, use_relays: true, relays: [10.100.0.1]}`
+      to the class client configs and `am_relay: true` on `vps.ulno.mesh`, then prove it with
+      `tcpdump -ni any udp port 4545` on the VPS while a blocked-direct pair talks. The generator change
+      belongs in the `iotempire-nebula-manager` project, not in the class repo.
+- [x] **Test Wi-Fi power save.** Done 2026-12-11: `power_save off` on zbook, same stall (0 bytes in
+      both directions, 20 % sparse loss, even `scp -l 1000` did not finish), `rx_dropped` unchanged -
+      so the laptop is not dropping and power save is ruled out.
+- [ ] **Record and rerun the overlay path test set.** The procedure, the four runs and what is ruled
+      out (MTU, bandwidth, power save, hairpin alone) live in
+      [`nebula-path-notes.md`](./nebula-path-notes.md). Rerun it after any change to the campus network,
+      to zbook's Wi-Fi, or to the relay config, and compare against the stored tables before drawing a
+      conclusion - the same commands gave 40 % loss, then 0 %, then a bulk stall on the same day.
+- [ ] **Task 5 hardware budget: two or three RS-485 adapters for twelve pods.** 2026-12-11 the bus task
+      became ◇ and moved behind the bridge; the datasheet read is the paper path everyone can do, the
+      adapter is a queue. If more adapters appear, decide whether the live read can be per-pod again, or
+      buy a handful of USB-RS485 sticks so the queue fits inside the slot.
+- [ ] **Next discriminator: put zbook on a phone hotspot.** New public address, no campus middlebox;
+      repeat the four commands in [`nebula-path-notes.md`](./nebula-path-notes.md). If the tunnel is
+      clean there, the cause is the campus path between laptop and NAT, and no client setting will fix
+      it; the class then treats eduroam laptops as interactive-only for overlay bulk work.
+- [ ] **Re-measure the same-NAT hairpin before the next run.** Measured 2026-12-11: ge75 (wired,
+      campus) to zbook (eduroam) lost 40 % of its UDP at every packet size while the campus underlay
+      was clean and the relay had 0 % loss - see [D35](./00-architecture-decisions.md#d35) and
+      [`nebula-path-notes.md`](./nebula-path-notes.md). Re-run the four commands if either host moves
+      (wired campus, home with a pod router), if the campus NAT changes, or if `punchy`/relay settings
+      are tried. If the hairpin persists, the durable fix is a second public address or a policy that
+      relays clients behind the campus NAT by default - decide it with numbers, not with the theory.
 
 ## Module 4 - before the session
 
@@ -201,16 +231,88 @@
 
 ## Module 5 - after the session
 
-- [ ] **Decide demo-only vs one hands-on OTA in Module 7 - after Module 5 (and Module 6).**
-      Module 7 currently keeps one declared node and one OTA per pod; the alternative is a
-      demonstration only, with the fleet deployment entirely in the project must-have. Judge it on
-      how the pace and the breakage feel in Modules 5 and 6: if the room runs slower than planned,
-      cutting Tasks 2–3 buys two hours for the drill and the project. Record the outcome in the ADR
-      if it changes the shape; the syllabus goal 8 wording is tied to this (item above).
+- [x] **Decide demo-only vs one hands-on OTA in Module 7 - after Module 5 (and Module 6).**
+      Decided 2026-12-05: [D32](./00-architecture-decisions.md#d32). Module 7 is a fleet show, an
+      ecosystem map, a device studio, and one OTA; the fleet capability is assessed tool-agnostically
+      (IoTempower, ESPHome, Tasmota, or a small OTA script). Syllabus goal 8, must-have 6, and the
+      rubric are updated; IoTempower stays the demo and one option. **Restructured 2026-12-12 by
+      [D36](./00-architecture-decisions.md#d36):** the fleet show, ecosystem map and device studio
+      became demands + parallel quickstart + matrix, and the studio moved to a coding session.
 
-- [ ] **Decide whether the blackboard opener repeats in Module 7.** [D28](./00-architecture-decisions.md#d28) keeps it in Module 5 only for WS 2026/27, because repeating it in every module is the duplication [D26](./00-architecture-decisions.md#d26) forbids. If the session lands, Module 7 is the candidate (fleet day, same experimental character); if not, it stays a one-off. Either way, Modules 6 and 9 do not get it.
+- [ ] **Decide whether the blackboard opener repeats in Module 7.** [D28](./00-architecture-decisions.md#d28) keeps it in Module 5 only for WS 2026/27, because repeating it in every module is the duplication [D26](./00-architecture-decisions.md#d26) forbids. Module 7 is now a framework session with the same experimental character and is the candidate; if it does not land there, the opener stays a one-off. Either way, Modules 6 and 9 do not get it.
+- [ ] **Fix the remaining Module 5 color bug; the ESP-NOW button bug is fixed.**
+      - `screen-mqtt`: only green worked; the other color names did not fill the screen. Still open
+        after PR #5, which changed the ESP-NOW pair, not the color mapping. Check the raw payload in
+        the `[mqtt]` line (quotes, JSON, trailing whitespace), the exact topic, and whether the
+        status-bar repaint hides the color. Start with `mosquitto_sub -v -t '#'` and publish `red`,
+        `blue`, `white` by hand.
+      - `espnow-sender` / `espnow-receiver`: the press stayed 0 and frames were lost. Fixed by
+        PR #5 (`9c25a49`, `fix/module5-espnow-button`) with a send callback and a deferred MQTT
+        publish; keep the no-router desk check.
+      - These are the prepared sketches, not the hardware: two students and Fabian got ESP-NOW
+        running on the Nano C6 with Claude during Module 5. Keep the C6 in the studio.
+
+## Module 7 - next run
+
+- [ ] **Record what the framework session produced.** First run 2026-12-14 ([D36](./00-architecture-decisions.md#d36),
+      run sheet [`module7-session.md`](./module7-session.md)): write down which board strings worked
+      (S3, C6, Plus fallback), the real install and first-compile time per pod, the twelve demands the
+      class curated, and which framework each pod found easiest and hardest. Compare the gap lists
+      against what the project teams then built.
+
+- [x] **Baselines for the device studio.** Moved out of Module 7 by [D36](./00-architecture-decisions.md#d36);
+      the baselines are still needed for the **coding session** that writes firmware for the S3 and the
+      C6: one known-good PlatformIO project per board - M5StickS3 (reuse `module5-lab/screen-mqtt`) and
+      M5Stack Nano C6 (ESP32-C6, new) - each publishing one sensor to `<node>/<device>` with the
+      `[boot]`/`[wifi]`/`[mqtt]`/`[alive]` trace. The C6 is already proven with ESP-NOW (two students
+      and Fabian, Module 5), so start from their setup.
+- [ ] **Ecosystem map, re-checked.** Tasmota v16.0.0 (2026-10-16) has an ESP32-C6 binary and Berry in
+      every `tasmota32` build; ESPHome supports the S3/C6 through ESP-IDF; check the StickS3 display and
+      PMIC notes. Licenses verified 2026-12-05: IoTempower MIT, ESPHome GPLv3 runtime + MIT tooling,
+      Tasmota GPLv3, Home Assistant Apache-2.0, openHAB EPL-2.0, FHEM GPL.
+- [ ] **Tasmota live demo.** Only if a supported plug (Sonoff or similar) is in the kit; a StickS3 is
+      not a plug-and-play Tasmota target. Otherwise a five-minute web UI and MQTT walk-through.
+- [ ] **Home Assistant + Node-RED + Nebula home-lab track.** One page for students who run HA at home:
+      MQTT discovery, Node-RED as the automation extension, a Nebula client on the home host, one
+      integrated service, one failure test. This is a project/stretch track, not a new module.
 
 ## Module 6 - next run
+
+- [x] **Replace the ETG animation.** Done 2026-12-05: RealPars EtherCAT video plus the Wireshark
+      `ethercat.cap.gz` capture (EtherType 0x88A4, LRW, working counter); KickCAT stays the optional
+      live demo. **Revised 2026-12-11 ([D34](./00-architecture-decisions.md#d34)):** the ETG's **2D**
+      animation (`z2OagcHG-UU`) is the primary video again, now with two questions and the
+      shift-register analogy; RealPars stays as the narrated alternative, not the task.
+- [ ] **Migrate Appendix B to pymodbus 4.x before the next run.** This run pins `pymodbus<3.10`
+      because 3.10 renamed `ModbusSlaveContext` to `ModbusDeviceContext` and `slave=`/`slaves=` to
+      `device_id=`/`device_ids=`; the pinned snippets are untested against 4.x. Rewrite both scripts
+      against the current release, run them once, and drop the pin. Check the server context keyword
+      (`device_ids=` versus `devices=`) in the installed version - the rename list and the examples
+      disagreed when this was written (2026-12-11).
+- [ ] **Run the Task 1 jigsaw once and time it.** New on 2026-12-11 ([D34](./00-architecture-decisions.md#d34));
+      run sheet in [`module6-session.md`](./module6-session.md). **First run 2026-12-11: the whole
+      module finished about an hour early, the discussion was fine but too short, and one pod took the
+      7-in-one probe to a working MQTT bridge.** Next run: push the decision and the cross-attack to the
+      top of their ranges, add a defence move (one pod against two), and fill the spare hour with the
+      open floor rather than ending early.
+- [x] **Check the Spiess #502 runtime against the slot.** Settled 2026-12-11: about 19
+      minutes at 1x, 15 at 1.25x, so it sits inside the probe stretch as a headphone watch before the
+      supply goes on - no cut, and no minutes taken from the main tasks.
+- [ ] **Pre-flight the 7-in-one soil probe.** One probe is in the box for a single pod. Before the
+      slot: confirm the supply voltage printed on the label, write the datasheet's register map
+      (slave address, function code, start register, count, baud and frame) onto a card, and check
+      that a dry-run read returns seven plausible numbers. Do not hand over a probe nobody has read.
+      The video half needs no probe, so a student can take half the stretch while the probe is with
+      another pod.
+- [x] **Decide the KickCAT demo host for 2026-12-11.** Decided 2026-12-10: the instructor laptop
+      runs it locally. `capture.sh` creates a veth pair, the simulator and the master inside
+      `unshare -Urn`, captures with `tcpdump`, and needs no sudo on Linux/WSL2. The shared-memory
+      `tap:` mode is invisible to tcpdump; the veth mode is the capture path. No container, no Pi.
+- [x] **Package the EtherCAT demo for Linux/WSL2.** The `uv` + Conan build (Arch, 2026-12-10) and the
+      rootless `capture.sh` are verified; the class capture is `ethercat-kickcat.pcap.gz`.
+- [ ] **Prebuilt EtherCAT demo for Apple/Windows (next run).** A `simulated_bus` binary or the
+      container, with checksums; or a devcontainer for students who have Docker. Do not assume a
+      compiler on native macOS or Windows.
 
 - [ ] **Decide the last fieldbus bridge: simulate EtherCAT or CANopen.** Module 6 ends with Modbus
       and a contrast to EtherCAT. Simulation is possible without industrial hardware: **KickCAT**
@@ -221,6 +323,8 @@
       picture of the wire.
 
 ## Raspberry Pi lab (15× Pi 4) - next run
+
+> **Review before next run (2026-12-10):** the 15-Pi plan is not active; Pis are no longer an option for this class. Keep these notes for the next design review; do not re-architect this run.
 
 - [ ] **Image the 15 Pis with DietPi.** Plan and decisions: [`pi-lab/README.md`](./pi-lab/README.md).
       From the 2026-11-30 discussion: **identical image, no per-card config** - static
@@ -234,9 +338,10 @@
       point (the router is both); add a systemd unit for Node-RED so it survives a reboot instead
       of living in the tmux service session.
       **Not a dependency of Modules 5–7:** every simulator there is Python and runs from `uv` on a
-      laptop, and Module 7's one-node deployment needs no Pi. The Pis are **handed out in Module 8**
-      as project hosts. D11 is unchanged - the cluster stays the course default for Node-RED; the Pi
-      is a project option.
+      laptop, and Module 7's quickstart needs no Pi. **The Pis are not handed out this run:** the
+      project uses the pod's Node-RED container and the team's own laptops, and the Pi plan waits for
+      the review listed under "Raspberry Pi lab" above. D11 stands - the cluster stays the course
+      default for Node-RED.
 - [ ] **One Pi per pod as the pod server (next run).** Wired to the router's LAN, not eduroam
       (client isolation makes a wireless Pi useless): Node-RED, the Python bridges, the CoAP mock and
       the IoTempower host on the pod's own machine. This would remove the shared Optiplex cluster
@@ -257,9 +362,11 @@
 ## Before the next semester (reset)
 
 - [ ] **Check the syllabus wording after the Module 7 restructure.** Goal 8 says "manage,
-      configure, and update **multiple** M5Stack nodes over-the-air"; Module 7 now deploys one node
-      per pod and the fleet deployment lives in the project must-have. If that is too thin, the fix
-      is in the syllabus (assessment home), not in the module.
+      configure, and update **multiple** M5Stack nodes over-the-air". Module 7 now has every pod member
+      flash a board and take one OTA, and the fleet deployment lives in the project must-have. Check
+      whether goal 8 should say "ESP32 / M5Stack" and whether "multiple" is now met by the pod rather
+      than by one student. If the wording is too thin, the fix is in the syllabus (assessment home),
+      not in the module.
 
 - [x] **Sweep Modules 6–9 against D26 and D27.** Done 2026-11-30: Module 6 (310 → 190 lines)
       now has four rounds with one dated source each, the two protocol tables merged into one, and

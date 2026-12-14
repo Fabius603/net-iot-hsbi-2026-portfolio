@@ -1,0 +1,6 @@
+pod12-fabius/switch/merker/state OFF
+pod12-fabius/debug [D][preferences:255]: Writing 1 items: 0 cached, 1 written, 0 failed
+pod12-fabius/switch/merker/command ON
+pod12-fabius/debug [D][main:135]: Befehl angekommen: merker ON
+pod12-fabius/switch/merker/state ON
+Timed out
