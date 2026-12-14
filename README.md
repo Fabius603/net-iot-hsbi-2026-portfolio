@@ -26,7 +26,8 @@ die Aufteilung einzelner Aufgaben steht im jeweiligen Modul.
 | [Modul 2](Module02/README.md) | OpenWrt, Extroot, Paketmitschnitte, Subnetze und Portweiterleitung |
 | [Modul 3](Module03/README.md) | Nebula-Overlay auf dem Router, MQTT zu Node-RED, Netzpläne und Messungen |
 | [Modul 4](Module04/README.md) | Simulierte Kühleinheit mit HTTP, MQTT und CoAP, dazu drei Node-RED-Bridges |
-| [Reflexionen](Reflections/README.md) | Persönliche Reflexionen zur Pre-Study und zu den Modulen 1–4 |
+| [Modul 5](Module05/README.md) | LoRa-Linkbudget, ESP-NOW-Bridge und 25 Tastendrücke im Vergleich mit MQTT |
+| [Reflexionen](Reflections/README.md) | Persönliche Reflexionen zur Pre-Study und zu den Modulen 1–5 |
 
 Weitere Module ergänze ich nach der Bearbeitung mit den zugehörigen Ergebnissen.
 Die Aufgaben und Anforderungen stehen im
